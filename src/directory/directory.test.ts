@@ -181,3 +181,25 @@ describe('self-monitoring (the payoff: detection requires participation)', () =>
     expect(findings.every((f) => f.recognized)).toBe(true);
   });
 });
+
+describe('authenticated anchors on honest updates', () => {
+  it('retains an authenticated checkpoint across changes to the verification level', async () => {
+    const { dir, bob } = await setup();
+    const client = new DirectoryClient('alice', dir.signingPk);
+    const first = (await dir.lookup('bob', 'main', null))!;
+    for (const layer of [0, 1] as const) {
+      await client.verify(first, layer);
+      expect(client.lastSTH).toBeNull();
+    }
+    await client.verify(first, 2);
+    expect(client.lastSTH).toEqual(first.sth);
+    await dir.register('bob', bytesToHex(bob.publicKey));
+    const next = (await dir.lookup('bob', 'main', first.sth.size))!;
+    for (const layer of [0, 1, 2] as const) {
+      await client.verify(next, layer);
+      expect(client.lastSTH).toEqual(first.sth);
+    }
+    await client.verify(next, 3);
+    expect(client.lastSTH).toEqual(next.sth);
+  });
+});

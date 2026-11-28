@@ -98,7 +98,7 @@ export function mountMonitor(container: HTMLElement): void {
       el(
         'p',
         { className: 'panel-lede' },
-        'Once gossip forces the directory down to a single history, an attacker who wants Alice to trust a fake key for Bob has exactly one move left: publish that key, in the log, under Bob’s name, forever. Bob can read that log.',
+        'This button stands in for a recurring check by Bob’s device or a delegated monitor. Compare the logged bindings with the keys Bob recognizes. An unexpected binding is evidence of publication under a signed head. Detection depends on a monitor checking in time and retaining the relevant records.',
       ),
       el('div', { className: 'controls' }, auditBtn),
       out,

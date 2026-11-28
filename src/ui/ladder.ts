@@ -39,7 +39,7 @@ export function mountLadder(container: HTMLElement): void {
   function anchorState(): void {
     const a = alice.lastSTH ? `size ${alice.lastSTH.size} (epoch ${alice.lastSTH.epoch})` : 'nothing yet';
     const c = carol.lastSTH ? `size ${carol.lastSTH.size} (epoch ${carol.lastSTH.epoch})` : 'nothing yet';
-    anchorNote.textContent = `Anchored tree heads — Alice: ${a} · Carol: ${c}. Run once while the directory is honest, then turn on the attack and run layer 3 again to watch consistency pass across the fork.`;
+    anchorNote.textContent = `Anchored tree heads — Alice: ${a} · Carol: ${c}. Layer 2 or higher can save a first authenticated head. Updating an existing anchor requires the consistency check at layer 3 or 4.`;
   }
 
   const radios: HTMLInputElement[] = [];
@@ -130,6 +130,7 @@ export function mountLadder(container: HTMLElement): void {
         'div',
         { className: 'verdict-slot' },
         el('p', { className: 'slot-title' }, 'Gossip: Alice and Carol swap signed tree heads'),
+        el('p', { className: 'note' }, 'Detection here requires a comparison across the two views. Permanently separated groups can each see an internally consistent history.'),
         el('span', { className: 'hexlabel' }, `Alice’s head (epoch ${sthA.epoch}, size ${sthA.size}) — signature ${g.bothSigned ? 'valid ✓' : 'invalid ✗'}`),
         rootDiff.aNode,
         el('span', { className: 'hexlabel' }, `Carol’s head (epoch ${sthC.epoch}, size ${sthC.size}) — signature ${g.bothSigned ? 'valid ✓' : 'invalid ✗'}`),
@@ -206,7 +207,7 @@ export function mountLadder(container: HTMLElement): void {
         el(
           'p',
           { className: 'note' },
-          'Layer 1 signs the binding (ed25519 over a domain-separated encoding). Layer 2 adds an RFC 6962 signed tree head and an audit path to the binding’s leaf. Layer 3 adds an RFC 6962 consistency proof from the client’s previously accepted head. Layer 4 is out-of-band: the clients compare heads directly, which deployed systems approximate with gossip protocols, third-party auditors, or anonymized head checks. In IETF KEYTRANS the map is a prefix tree over VRF labels with an inclusion proof per epoch; the log-of-roots plays the role the plain log plays here.',
+          'Layer 1 signs the binding (ed25519 over a domain-separated encoding). Layer 2 checks the signed tree head and an audit path to this binding. Inclusion alone cannot establish that it is the latest version. The lab also omits a freshness check on the head. Layer 3 adds an RFC 6962 consistency proof from the client’s previously accepted head. Layer 4 is out-of-band: the clients compare heads directly, which deployed systems approximate with gossip protocols, third-party auditors, or anonymized head checks. In IETF KEYTRANS the map is a prefix tree over VRF labels with an inclusion proof per epoch; the log-of-roots plays the role the plain log plays here.',
         ),
       ),
     ),

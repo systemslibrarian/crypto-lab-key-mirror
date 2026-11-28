@@ -44,7 +44,7 @@ Security model: the **directory server is the adversary**. Clients verify everyt
 - **Gossip compares views**: clients in disconnected groups may keep different views. A matching pair of tree heads only establishes agreement for that comparison.
 - **Detection is retroactive.** Messages sent to the substituted key before detection are compromised, permanently.
 - **Monitoring requires participation**: the manual audit button illustrates a recurring duty for Bob’s devices or a delegated monitor. An inclusion proof establishes publication under a signed tree head. Deciding whether Bob authorized the key requires independent device or key-history records. Later verification depends on retaining the signed head and proof.
-- **Trust on first use remains**: a client's first accepted tree head anchors everything after it.
+- **Trust on first use remains**: the first head is anchored after signature and inclusion checks. A previously anchored head advances only after consistency is checked. Publication in the flat log proves neither that the binding is the latest version nor that the head is recent.
 
 ## Real-World Usage
 

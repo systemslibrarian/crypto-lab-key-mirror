@@ -99,8 +99,11 @@ export class DirectoryClient {
       }
     }
 
-    // Accept the new head as this client's anchor if everything enforced passed.
-    if (out.every((c) => c.ok)) this.lastSTH = res.sth;
+    // First contact needs an authenticated head and inclusion. Advancing an
+    // existing anchor also needs a verified consistency proof.
+    if (layer >= 2 && (this.lastSTH === null || layer >= 3) && out.every((c) => c.ok)) {
+      this.lastSTH = res.sth;
+    }
     return out;
   }
 }

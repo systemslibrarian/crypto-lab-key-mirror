@@ -14,7 +14,7 @@ export function mountScope(container: HTMLElement): void {
       el(
         'p',
         { className: 'honesty' },
-        'Transparency is DETECTION, not prevention. In every attack run above, Mallory read Alice’s messages — and detection did not undo that. What transparency changes is the cost: the attack leaves permanent, signed, third-party-verifiable evidence, and an attacker who must leave receipts usually declines to attack.',
+        'Transparency is DETECTION, not prevention. In every attack run above, Mallory read Alice’s messages — and detection did not undo that. What transparency changes is the cost: a client can keep signed heads and proofs for another party to verify. Evidence remains available only while someone retains it. If clients lose their state, stay offline beyond the monitoring window, or never exchange views, a discrepancy can go undetected.',
       ),
       el(
         'ul',
