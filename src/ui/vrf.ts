@@ -52,7 +52,7 @@ export function mountVrf(container: HTMLElement): void {
           'li',
           { className: mine ? 'label-mine' : '', role: 'listitem' },
           el('code', {}, `slot ${treeIndex(beta).toString().padStart(8, '0')} · label ${short(bytesToHex(beta), 24)}`),
-          mine ? ' ← the label you just derived (only YOU can prove it maps to your name)' : '',
+          mine ? ' ← label proved by the directory for this username' : '',
         ),
       );
     }
@@ -62,14 +62,14 @@ export function mountVrf(container: HTMLElement): void {
         'p',
         { className: 'note' },
         highlight
-          ? `Your name’s label is highlighted — but that link is only visible to you, because only you can produce the proof. To everyone else it is one indistinguishable row among ${labels.length}.`
-          : `Derive a label above and watch it drop into this list — invisibly, unless you hold the proof.`,
+          ? `The directory generated the proof for the highlighted username. Anyone with its public VRF key, the username and that proof can verify the label.`
+          : `Ask the directory to prove a username’s label and see which row it highlights.`,
       ),
       el('div', { className: 'label-scroll', tabindex: '0', role: 'region', 'aria-label': 'Published directory labels' }, ul),
       el(
         'p',
         { className: 'note' },
-        'The rows are sorted by label (tree order), so position leaks nothing about who registered when. Without the VRF proof for a specific username, no observer can tell which label is whose — or even test whether a given name has an account. The directory stays auditable without becoming a public membership list.',
+        'The rows are sorted by label. The public list shows slot numbers and label prefixes. A reader who also receives a username and its proof can check the mapping with the directory’s public VRF key.',
       ),
     );
   }
@@ -102,7 +102,7 @@ export function mountVrf(container: HTMLElement): void {
       el(
         'p',
         { className: 'note' },
-        'The user holding π can verify the directory put them in the right slot. Everyone else sees β as pseudorandom bytes.',
+        'Verification establishes the full output β for this username and public key. Its first 24 bits select the displayed slot. Distinct outputs can share those bits. Checking that a record is in the tree takes a separate inclusion proof.',
       ),
     );
     renderObserver(name);
@@ -122,11 +122,11 @@ export function mountVrf(container: HTMLElement): void {
           { className: 'verdict-slot' },
           el('p', { className: 'slot-title' }, 'You flipped bit 0 of byte 40 (inside c)'),
           resultChip('ECVRF_verify on the tampered proof', ver.valid),
-          verdictChip('safe', 'REJECTED — the directory cannot forge or reassign a label'),
+          verdictChip('safe', 'REJECTED — the modified proof failed verification'),
           el(
             'p',
             { className: 'note' },
-            'Uniqueness is the property doing the work: for a fixed public key and username there is exactly one β any valid proof can open to, so the server cannot map one user to two slots.',
+            'Verification rejected this modified proof. VRF uniqueness concerns the full output for a fixed public key and username.',
           ),
         ),
       ),

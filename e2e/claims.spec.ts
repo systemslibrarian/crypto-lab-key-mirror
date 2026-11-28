@@ -374,7 +374,7 @@ test('exhibit 4 — the observer list counts and sorts what it claims', async ({
 
   // Exactly one row is the derived one, and it is highlighted.
   await expect(page.locator('.label-mine')).toHaveCount(1);
-  await expect(page.locator('.label-mine')).toContainText('the label you just derived');
+  await expect(page.locator('.label-mine')).toContainText('label proved by the directory');
 
   // The page claims rows are sorted by label (tree order). Check it.
   const labels = rows.map((r) => r.match(/label ([0-9a-f]+)/)![1]);
@@ -397,7 +397,7 @@ test('exhibit 4 — one flipped bit in the proof is rejected', async ({ page }) 
     'INVALID',
   );
   await expect(page.locator('.chip-ok', { hasText: 'REJECTED' })).toContainText(
-    'REJECTED — the directory cannot forge or reassign a label',
+    'REJECTED — the modified proof failed verification',
   );
   await expect(page.locator('.slot-title', { hasText: 'You flipped bit 0 of byte 40' })).toBeVisible();
 });
