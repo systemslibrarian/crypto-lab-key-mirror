@@ -24,7 +24,7 @@ Security model: the **directory server is the adversary**. Clients verify everyt
 1. **The lie** — flip the directory to malicious and step through Alice's lookup, her AES-GCM-sealed message landing on Mallory's key, the re-encrypted forward Bob never questions, and Carol getting the truth. Cryptographic results and the security verdict are rendered separately: every tag verifies *and* the verdict is alarm.
 2. **The defense, layer by layer** — run the same attack at layers 0–4: bare trust, signed responses, inclusion proofs, consistency proofs, gossip. Layers 0–3 pass every genuine check while the lie stands; layer 4 produces two validly signed heads for the same epoch with different roots — transferable proof of equivocation.
 3. **Consistency proofs, byte by byte** — step the real RFC 9162 verifier through an honest append (proof verifies) and a forked history (reconstruction mismatches, shown per-byte).
-4. **Label privacy** — real ECVRF maps username → tree slot: verifiable to the user holding the proof, opaque to observers; flip one bit of the proof and the verifier rejects.
+4. **Label privacy** — the directory uses its secret VRF key to prove the mapping for a username. Anyone with the username, directory public key and proof can verify the 64-byte output. The display takes its first 24 bits as a teaching slot. A directory client with query access can request a proof for a name. [Worked example and field sizes](https://crypto-lab.systemslibrarian.dev/learn/student-corrections/#key-mirror)
 5. **Monitoring** — Bob audits his own published history and finds the planted key, inclusion proof attached: the attacker had to leave a receipt.
 
 ## When to Use It
@@ -41,9 +41,9 @@ Security model: the **directory server is the adversary**. Clients verify everyt
 ## What Can Go Wrong
 
 - **Equivocation below the gossip layer is undetectable by design** — that is the lab's thesis, demonstrated with passing proofs, not asserted.
-- **Gossip only detects lies between compared views**: if Alice never compares heads with anyone, her fork lives on. Coverage, not cleverness, is the guarantee.
+- **Gossip compares views**: clients in disconnected groups may keep different views. A matching pair of tree heads only establishes agreement for that comparison.
 - **Detection is retroactive.** Messages sent to the substituted key before detection are compromised, permanently.
-- **Monitoring requires participation**: a key planted under Bob's name is only found if Bob (or his devices, or a delegated monitor) actually audits.
+- **Monitoring requires participation**: the manual audit button illustrates a recurring duty for Bob’s devices or a delegated monitor. An inclusion proof establishes publication under a signed tree head. Deciding whether Bob authorized the key requires independent device or key-history records. Later verification depends on retaining the signed head and proof.
 - **Trust on first use remains**: a client's first accepted tree head anchors everything after it.
 
 ## Real-World Usage
