@@ -11,16 +11,14 @@ export function mountIntro(container: HTMLElement): void {
       el(
         'p',
         { className: 'panel-lede' },
-        'When you message someone on an end-to-end-encrypted app, your phone first asks the app\'s server: ',
+        'In this directory-based example, your phone asks the app’s server: ',
         el('em', {}, '“what is this person\'s public key?”'),
         ' Encryption then guarantees that only the holder of that key can read your message. But it cannot tell you whether the key actually belongs to your friend — or to an attacker the server decided to show you instead.',
       ),
       el(
         'p',
         { className: 'panel-lede' },
-        'Key transparency forces the server to publish every key it ever hands out in one append-only, cryptographically verifiable log — the same Merkle-tree machinery behind Certificate Transparency. The server can still lie. But it can no longer lie ',
-        el('em', {}, 'quietly'),
-        ': a lie told to one user and not another becomes a permanent, provable artifact that the users — or anyone auditing — can catch.',
+        'A transparency-enabled client checks that a binding is backed by a cryptographically verifiable directory. Merkle proofs can establish inclusion or append-only growth in one view. To detect different views, clients or auditors need comparable evidence from the affected views and must retain it for later verification.',
       ),
       el(
         'p',

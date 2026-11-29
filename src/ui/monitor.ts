@@ -46,13 +46,11 @@ export function mountMonitor(container: HTMLElement): void {
       ul.append(
         el(
           'li',
-          { className: f.recognized ? '' : 'check-fail' },
+          { className: included && f.recognized ? '' : 'check-fail' },
           el(
             'span',
             { className: 'check-label' },
-            f.recognized
-              ? `epoch ${f.epoch}: ${short(f.keyHex, 18)} — recognized key`
-              : `⚠ epoch ${f.epoch}: ${short(f.keyHex, 18)} — unrecognized key`,
+            `epoch ${f.epoch}: ${short(f.keyHex, 18)} — ${included ? (f.recognized ? 'recognized key' : 'unrecognized key') : 'unverified binding'}`,
           ),
           el(
             'div',
@@ -81,12 +79,12 @@ export function mountMonitor(container: HTMLElement): void {
         verdictChip('safe', 'All checked bindings in this view have recognized keys'),
         malicious
           ? el('p', { className: 'note' }, 'The attack is on but the planted key sits in the view served to Alice — run Exhibit 1 first, then audit again.')
-          : el('p', { className: 'note' }, 'Turn on the attack in Exhibit 1 and audit again to see what an intrusion looks like.'),
+          : el('p', { className: 'note' }, 'The check covers Bob’s entries in the view inspected by the exercise.'),
       );
     }
 
     out.append(
-      el('h3', {}, `Bob’s history in the published log (${findings.length} entr${findings.length === 1 ? 'y' : 'ies'})`),
+      el('h3', {}, `Bob’s bindings in the selected log view (${findings.length} entr${findings.length === 1 ? 'y' : 'ies'})`),
       ul,
       el('div', { className: 'verdict-row' }, verdictSlot),
     );
@@ -107,7 +105,7 @@ export function mountMonitor(container: HTMLElement): void {
     el(
       'section',
       { className: 'panel', 'aria-labelledby': 'monitor-h' },
-      el('h2', { id: 'monitor-h' }, '5 · Monitoring — the attacker must leave a receipt'),
+      el('h2', { id: 'monitor-h' }, '5 · Monitoring — check the available key history'),
       el(
         'p',
         { className: 'panel-lede' },

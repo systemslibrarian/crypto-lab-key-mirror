@@ -6,7 +6,7 @@ A key directory that can lie to one user and tell the truth to another, and the 
 
 ## What It Is
 
-Every end-to-end-encrypted system has a server that hands out public keys. The encryption (here: X25519 ECDH → HKDF-SHA-256 → AES-256-GCM) answers *"can anyone else read this?"* — it cannot answer *"whose key did I encrypt to?"* If the server **equivocates** — shows Alice a substituted key for Bob while showing Carol the real one — the encryption is perfect and the security is zero.
+Many end-to-end-encrypted messengers use a server directory to distribute public keys. The encryption (here: X25519 ECDH → HKDF-SHA-256 → AES-256-GCM) answers *"can anyone else read this?"* — it cannot answer *"whose key did I encrypt to?"* If the server **equivocates** — shows Alice a substituted key for Bob while showing Carol the real one — the encryption is perfect and the security is zero.
 
 This demo runs that attack first, against real crypto, then rebuilds the defense one layer at a time:
 

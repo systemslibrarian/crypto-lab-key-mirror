@@ -410,8 +410,9 @@ test('exhibit 5 — honest log: the audit recognizes every verified binding', as
   await setToggles(page, { malicious: false, tamper: false });
   await page.locator('#monitor-run').click();
 
-  const panel = page.locator('.panel', { hasText: 'Monitoring — the attacker must leave a receipt' });
-  const claimed = await num(panel, 'h3', /published log \((\d+) entr/);
+  const panel = page.locator('section[aria-labelledby="monitor-h"]');
+  await expect(panel.getByRole('heading', { level: 2 })).toContainText('check the available key history');
+  const claimed = await num(panel, 'h3', /selected log view \((\d+) entr/);
   await expect(panel.locator('.checklist li')).toHaveCount(claimed);
   await expect(panel.locator('.check-fail')).toHaveCount(0);
   // Every inclusion proof really verified.
@@ -430,8 +431,8 @@ test('exhibit 5 — malicious log: the planted key is found, with its inclusion 
   await setToggles(page, { malicious: true, tamper: false });
   await page.locator('#monitor-run').click();
 
-  const panel = page.locator('.panel', { hasText: 'Monitoring — the attacker must leave a receipt' });
-  const claimed = await num(panel, 'h3', /published log \((\d+) entr/);
+  const panel = page.locator('section[aria-labelledby="monitor-h"]');
+  const claimed = await num(panel, 'h3', /selected log view \((\d+) entr/);
   await expect(panel.locator('.checklist li')).toHaveCount(claimed);
 
   // The verdict's planted count must equal the number of unrecognised rows.

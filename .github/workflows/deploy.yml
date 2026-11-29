@@ -19,30 +19,25 @@ concurrency:
 jobs:
   reviewed-artifact:
     name: Verify the reviewed site and its production files
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'f2a448fd5816bdad417b066951b1d039b64239da'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'baa60fef8d7207d820ed4cfc62abe3277cc2efa7'
     runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 3
+          fetch-depth: 2
           persist-credentials: false
       - name: Verify reviewed source files
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = 'f2a448fd5816bdad417b066951b1d039b64239da'
-          test "$(git rev-parse HEAD^^)" = 'baafc84b3da9f9d65609c9e551bec065fc6fd618'
-          git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/deploy.yml'
-          git diff --exit-code HEAD^^ HEAD -- . ':(exclude).github/workflows/deploy.yml' ':(exclude)README.md' ':(exclude)e2e/claims.spec.ts' ':(exclude)e2e/gate.ts' ':(exclude)src/directory/client.ts' ':(exclude)src/directory/directory.test.ts' ':(exclude)src/ui/ladder.ts' ':(exclude)src/ui/monitor.ts'
+          test "$(git rev-parse HEAD^)" = 'baa60fef8d7207d820ed4cfc62abe3277cc2efa7'
+          git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/deploy.yml' ':(exclude)README.md' ':(exclude)e2e/claims.spec.ts' ':(exclude)src/ui/intro.ts' ':(exclude)src/ui/monitor.ts'
           sha256sum --check <<'SUMS'
-          53b90ec5462575682897a868ad16caefc9cf524ce0e8dd8c190fa2eb4b615a7f  README.md
-          e7daaab959979ca2e34065a1f94487d70c44dcbbf1bef72b3f383b5069704404  e2e/claims.spec.ts
-          ac879ac45af96afea61824b8494ff9420bfb74727e0152cdcf126579a2cbc0cf  e2e/gate.ts
-          93362e280c812da6cde50920296890e9e51b222c90196c2e37b5e42cee7ecac1  src/directory/client.ts
-          6e316ebd2a28719e1b162ff3360705b07f0051e1a1276cc404f4f702504414be  src/directory/directory.test.ts
-          a465b9fd15453a57a7d080ef45ca9da73c304ad56e21e525ab9127e90fc784e1  src/ui/ladder.ts
-          e19b73e7a443b7ff5fd4ab26412a033de3c60937b59ea68ef6044a7388c75eb2  src/ui/monitor.ts
+          07a9a1bfd01315c306884bf29fb40ffbc45d065f43d3723acff4527036212dfb  README.md
+          bc4c018dc1b7ffabbf3fd30a0e00af32eefcbb2ecac7abcccc85d6a014385522  e2e/claims.spec.ts
+          21668ce819bb3346afdcfbc73cfe45b05762d3448208b8d497eaa4cfbe213326  src/ui/intro.ts
+          186c4d5ed97f552f47adee5c5512239c52319ec905a05721619fabb8ed374b6d  src/ui/monitor.ts
           SUMS
       - uses: actions/setup-node@v7
         with:
@@ -61,7 +56,7 @@ jobs:
         run: |
           set -eu -o pipefail
           actual=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
-          test "${actual%% *}" = "d019ad7c0fae4150b3cba0e696ca54f12f8a608751ddc8a5bad8c8484bb8f716"
+          test "${actual%% *}" = "0077c06268f809f2cf83145caaf97903fcd78ce79303da1513e5d68751ac5299"
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
@@ -81,7 +76,7 @@ jobs:
         uses: actions/deploy-pages@v5
 
   build:
-    if: (github.event_name != 'push' || github.ref != 'refs/heads/main' || github.event.before != 'f2a448fd5816bdad417b066951b1d039b64239da')
+    if: (github.event_name != 'push' || github.ref != 'refs/heads/main' || github.event.before != 'baa60fef8d7207d820ed4cfc62abe3277cc2efa7')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
