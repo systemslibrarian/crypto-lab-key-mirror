@@ -19,20 +19,22 @@ concurrency:
 jobs:
   reviewed-artifact:
     name: Verify the reviewed site and its production files
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'baafc84b3da9f9d65609c9e551bec065fc6fd618'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'f2a448fd5816bdad417b066951b1d039b64239da'
     runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 2
+          fetch-depth: 3
           persist-credentials: false
       - name: Verify reviewed source files
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = 'baafc84b3da9f9d65609c9e551bec065fc6fd618'
-          git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/deploy.yml' ':(exclude)README.md' ':(exclude)e2e/claims.spec.ts' ':(exclude)e2e/gate.ts' ':(exclude)src/directory/client.ts' ':(exclude)src/directory/directory.test.ts' ':(exclude)src/ui/ladder.ts' ':(exclude)src/ui/monitor.ts'
+          test "$(git rev-parse HEAD^)" = 'f2a448fd5816bdad417b066951b1d039b64239da'
+          test "$(git rev-parse HEAD^^)" = 'baafc84b3da9f9d65609c9e551bec065fc6fd618'
+          git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/deploy.yml'
+          git diff --exit-code HEAD^^ HEAD -- . ':(exclude).github/workflows/deploy.yml' ':(exclude)README.md' ':(exclude)e2e/claims.spec.ts' ':(exclude)e2e/gate.ts' ':(exclude)src/directory/client.ts' ':(exclude)src/directory/directory.test.ts' ':(exclude)src/ui/ladder.ts' ':(exclude)src/ui/monitor.ts'
           sha256sum --check <<'SUMS'
           53b90ec5462575682897a868ad16caefc9cf524ce0e8dd8c190fa2eb4b615a7f  README.md
           e7daaab959979ca2e34065a1f94487d70c44dcbbf1bef72b3f383b5069704404  e2e/claims.spec.ts
@@ -52,7 +54,8 @@ jobs:
           npx --no-install vitest run src/directory/directory.test.ts -t 'honest directory'
       - run: npm run build
       - run: npx playwright install chromium
-      - run: npx --no-install playwright test --project=chromium e2e/claims.spec.ts -g 'honest log:|honest directory: no equivocation'
+      - run: |
+          npx --no-install playwright test --project=chromium e2e/claims.spec.ts -g 'honest log:|honest directory: no equivocation'
       - name: Match every production file to the tested build
         working-directory: dist
         run: |
@@ -78,7 +81,7 @@ jobs:
         uses: actions/deploy-pages@v5
 
   build:
-    if: (github.event_name != 'push' || github.ref != 'refs/heads/main' || github.event.before != 'baafc84b3da9f9d65609c9e551bec065fc6fd618')
+    if: (github.event_name != 'push' || github.ref != 'refs/heads/main' || github.event.before != 'f2a448fd5816bdad417b066951b1d039b64239da')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
