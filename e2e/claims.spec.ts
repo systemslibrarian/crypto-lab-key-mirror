@@ -20,6 +20,7 @@
  *    "N planted" verdict matches the number of unrecognised rows.
  */
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 
 /** Number rendered inside the first element matching `sel`, via a regex group. */
 async function num(root: Page | Locator, sel: string, re: RegExp): Promise<number> {
@@ -252,7 +253,7 @@ test('exhibit 2 — honest directory: no equivocation at any layer', async ({ pa
     await page.locator(`#layer-${layer}`).check();
     await page.locator('#ladder-run').click();
     if (layer === 4) {
-      await expect(page.locator('.chip-ok')).toContainText('Roots match — one history, no equivocation this epoch');
+      await expect(page.locator('.chip-ok')).toContainText('Roots match for this pair of authenticated heads');
     } else {
       await expect(page.locator('.chip-ok')).toContainText('CONSISTENT — both users got the same key');
     }
@@ -404,7 +405,7 @@ test('exhibit 4 — one flipped bit in the proof is rejected', async ({ page }) 
 
 // ---------------------------------------------------------------- Exhibit 5
 
-test('exhibit 5 — honest log: Bob’s audit is CLEAN and every entry proves inclusion', async ({ page }) => {
+test('exhibit 5 — honest log: the audit recognizes every verified binding', async ({ page }) => {
   await page.goto('.');
   await setToggles(page, { malicious: false, tamper: false });
   await page.locator('#monitor-run').click();
@@ -418,7 +419,10 @@ test('exhibit 5 — honest log: Bob’s audit is CLEAN and every entry proves in
   expect(details).toHaveLength(claimed);
   for (const d of details) expect(d).toContain('verifies ✓');
 
-  await expect(page.locator('.chip-ok')).toContainText('CLEAN — every key in Bob’s history is one Bob registered');
+  await expect(page.locator('.chip-ok')).toContainText('All checked bindings in this view have recognized keys');
+  const scan = await new AxeBuilder({ page }).include('section[aria-labelledby="monitor-h"]')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
 });
 
 test('exhibit 5 — malicious log: the planted key is found, with its inclusion proof', async ({ page }) => {
@@ -433,18 +437,18 @@ test('exhibit 5 — malicious log: the planted key is found, with its inclusion 
   // The verdict's planted count must equal the number of unrecognised rows.
   const planted = await panel.locator('.check-fail').count();
   expect(planted).toBeGreaterThan(0);
-  const verdict = await panel.locator('.chip-alarm').innerText();
-  const m = verdict.match(/INTRUSION FOUND — (\d+) key under Bob’s name that Bob never made/);
+  const verdict = await panel.locator('.chip-warn').innerText();
+  const m = verdict.match(/INVESTIGATE — (\d+) unrecognized logged key binding/);
   expect(m, `unexpected verdict: ${verdict}`).not.toBeNull();
   expect(Number(m![1])).toBe(planted);
   // ...and the recognised rows account for the rest.
   expect(claimed - planted).toBe(await panel.locator('.checklist li:not(.check-fail)').count());
 
-  await expect(panel.locator('.check-fail .check-label')).toContainText('I NEVER generated this key');
+  await expect(panel.locator('.check-fail .check-label')).toContainText('unrecognized key');
   // The receipt: the planted entry's own inclusion proof verifies against the signed root.
   await expect(panel.locator('.check-fail .check-detail')).toContainText('verifies ✓');
   await expect(panel.locator('.check-fail .check-detail')).toContainText(
-    'this entry is now cryptographic evidence of the attack',
+    'publication established',
   );
-  await expect(page.locator('.chip-warn')).toContainText('Detection, not prevention');
+  await expect(panel).toContainText('Check authorized devices and rotation history');
 });

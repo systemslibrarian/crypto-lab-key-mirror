@@ -116,30 +116,49 @@ export class DirectoryClient {
  */
 export interface GossipResult {
   sameEpoch: boolean;
+  sameSize: boolean;
   rootsMatch: boolean;
   bothSigned: boolean;
+  aSigned: boolean;
+  bSigned: boolean;
+  outcome: 'unauthenticated' | 'incomparable' | 'equivocation' | 'match';
   /** true = equivocation proven: two validly signed heads, same epoch, different roots. */
   equivocationProven: boolean;
 }
 
+export function verifySignedHead(head: SignedTreeHead, directoryPk: Uint8Array): boolean {
+  try {
+    return ed25519.verify(head.signature, sthMessage(head.epoch, head.size, head.root), directoryPk);
+  } catch {
+    return false;
+  }
+}
+
 export function gossip(a: SignedTreeHead, b: SignedTreeHead, directoryPk: Uint8Array): GossipResult {
-  const sameEpoch = a.epoch === b.epoch && a.size === b.size;
+  const sameEpoch = a.epoch === b.epoch;
+  const sameSize = a.size === b.size;
   const rootsMatch = bytesEqual(a.root, b.root);
-  const bothSigned =
-    ed25519.verify(a.signature, sthMessage(a.epoch, a.size, a.root), directoryPk) &&
-    ed25519.verify(b.signature, sthMessage(b.epoch, b.size, b.root), directoryPk);
+  const aSigned = verifySignedHead(a, directoryPk);
+  const bSigned = verifySignedHead(b, directoryPk);
+  const bothSigned = aSigned && bSigned;
+  const outcome = !bothSigned ? 'unauthenticated'
+    : !sameEpoch || !sameSize ? 'incomparable'
+    : rootsMatch ? 'match' : 'equivocation';
   return {
     sameEpoch,
+    sameSize,
     rootsMatch,
     bothSigned,
-    equivocationProven: sameEpoch && bothSigned && !rootsMatch,
+    aSigned,
+    bSigned,
+    outcome,
+    equivocationProven: outcome === 'equivocation',
   };
 }
 
 /**
  * Self-monitoring — Bob audits every binding published under HIS name in a
- * view of the log. A key he never generated is an intrusion, and its
- * inclusion proof turns the attack into evidence.
+ * view of the log. Compare against Bob's known keys before classifying a binding.
  */
 export interface MonitorFinding {
   index: number;

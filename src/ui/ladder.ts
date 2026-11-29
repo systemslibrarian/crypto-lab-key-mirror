@@ -131,9 +131,9 @@ export function mountLadder(container: HTMLElement): void {
         { className: 'verdict-slot' },
         el('p', { className: 'slot-title' }, 'Gossip: Alice and Carol swap signed tree heads'),
         el('p', { className: 'note' }, 'Detection here requires a comparison across the two views. Permanently separated groups can each see an internally consistent history.'),
-        el('span', { className: 'hexlabel' }, `Alice’s head (epoch ${sthA.epoch}, size ${sthA.size}) — signature ${g.bothSigned ? 'valid ✓' : 'invalid ✗'}`),
+        el('span', { className: 'hexlabel' }, `Alice’s head (epoch ${sthA.epoch}, size ${sthA.size}) — signature ${g.aSigned ? 'valid ✓' : 'invalid ✗'}`),
         rootDiff.aNode,
-        el('span', { className: 'hexlabel' }, `Carol’s head (epoch ${sthC.epoch}, size ${sthC.size}) — signature ${g.bothSigned ? 'valid ✓' : 'invalid ✗'}`),
+        el('span', { className: 'hexlabel' }, `Carol’s head (epoch ${sthC.epoch}, size ${sthC.size}) — signature ${g.bSigned ? 'valid ✓' : 'invalid ✗'}`),
         rootDiff.bNode,
       );
       results.append(el('div', { className: 'verdict-row' }, truthSlot, gossipSlot));
@@ -144,8 +144,12 @@ export function mountLadder(container: HTMLElement): void {
           verdictChip('safe', 'EQUIVOCATION PROVEN — two signed heads, same epoch, different roots'),
           verdictChip('warn', 'Detection, not prevention — messages Alice already sent were already read'),
         );
+      } else if (g.outcome === 'match') {
+        verdictSlot.append(verdictChip('safe', 'Roots match for this pair of authenticated heads'));
+      } else if (g.outcome === 'unauthenticated') {
+        verdictSlot.append(verdictChip('warn', 'INCONCLUSIVE — a head did not authenticate'));
       } else {
-        verdictSlot.append(verdictChip('safe', 'Roots match — one history, no equivocation this epoch'));
+        verdictSlot.append(verdictChip('warn', 'INCONCLUSIVE — heads differ in epoch or size. Comparing history needs additional consistency evidence.'));
       }
     } else {
       results.append(el('div', { className: 'verdict-row' }, truthSlot));

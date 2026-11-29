@@ -19,7 +19,7 @@ concurrency:
 jobs:
   reviewed-artifact:
     name: Verify the reviewed site and its production files
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '80379f84746b5699ec493ad95e59a4451182636a'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'baafc84b3da9f9d65609c9e551bec065fc6fd618'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -28,10 +28,20 @@ jobs:
         with:
           fetch-depth: 2
           persist-credentials: false
-      - name: Require the reviewed revision and workflow-only changes
+      - name: Verify reviewed source files
         run: |
-          test "$(git rev-parse HEAD^)" = "e3d30e692e67b78bd13a935603e08a26dd0f116a"
-          git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/deploy.yml'
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = 'baafc84b3da9f9d65609c9e551bec065fc6fd618'
+          git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/deploy.yml' ':(exclude)README.md' ':(exclude)e2e/claims.spec.ts' ':(exclude)e2e/gate.ts' ':(exclude)src/directory/client.ts' ':(exclude)src/directory/directory.test.ts' ':(exclude)src/ui/ladder.ts' ':(exclude)src/ui/monitor.ts'
+          sha256sum --check <<'SUMS'
+          53b90ec5462575682897a868ad16caefc9cf524ce0e8dd8c190fa2eb4b615a7f  README.md
+          e7daaab959979ca2e34065a1f94487d70c44dcbbf1bef72b3f383b5069704404  e2e/claims.spec.ts
+          ac879ac45af96afea61824b8494ff9420bfb74727e0152cdcf126579a2cbc0cf  e2e/gate.ts
+          93362e280c812da6cde50920296890e9e51b222c90196c2e37b5e42cee7ecac1  src/directory/client.ts
+          6e316ebd2a28719e1b162ff3360705b07f0051e1a1276cc404f4f702504414be  src/directory/directory.test.ts
+          a465b9fd15453a57a7d080ef45ca9da73c304ad56e21e525ab9127e90fc784e1  src/ui/ladder.ts
+          e19b73e7a443b7ff5fd4ab26412a033de3c60937b59ea68ef6044a7388c75eb2  src/ui/monitor.ts
+          SUMS
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -39,16 +49,16 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Run the correction checks
         run: |
-          npx --no-install vitest run src/directory/directory.test.ts -t 'authenticated anchors on honest updates|emits native-verifiable'
+          npx --no-install vitest run src/directory/directory.test.ts -t 'honest directory'
       - run: npm run build
       - run: npx playwright install chromium
-      - run: npx --no-install playwright test --project=chromium e2e/anchor-policy.spec.ts
+      - run: npx --no-install playwright test --project=chromium e2e/claims.spec.ts -g 'honest log:|honest directory: no equivocation'
       - name: Match every production file to the tested build
         working-directory: dist
         run: |
           set -eu -o pipefail
           actual=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
-          test "${actual%% *}" = "7ae6434c1d57475170fab0f168b84b14fc1f946bf488edddd7d9ca18b04e87c4"
+          test "${actual%% *}" = "d019ad7c0fae4150b3cba0e696ca54f12f8a608751ddc8a5bad8c8484bb8f716"
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
@@ -68,7 +78,7 @@ jobs:
         uses: actions/deploy-pages@v5
 
   build:
-    if: (github.event_name != 'push' || github.ref != 'refs/heads/main' || github.event.before != '80379f84746b5699ec493ad95e59a4451182636a')
+    if: (github.event_name != 'push' || github.ref != 'refs/heads/main' || github.event.before != 'baafc84b3da9f9d65609c9e551bec065fc6fd618')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

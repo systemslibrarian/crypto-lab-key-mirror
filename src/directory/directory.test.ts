@@ -25,6 +25,21 @@ async function setup() {
 }
 
 describe('honest directory', () => {
+  it('requires authenticated heads of the same size and epoch for roots to count as a match', async () => {
+    const { dir } = await setup();
+    const earlier = await dir.signedTreeHead('main');
+    expect(gossip(earlier, earlier, dir.signingPk).outcome).toBe('match');
+    await dir.register('dana', bytesToHex(generateKeyPair().publicKey));
+    const later = await dir.signedTreeHead('main');
+    expect(gossip(earlier, later, dir.signingPk)).toMatchObject({
+      outcome: 'incomparable', bothSigned: true, sameSize: false, equivocationProven: false,
+    });
+    const unavailableSignature = { ...earlier, signature: new Uint8Array(0) };
+    expect(gossip(earlier, unavailableSignature, dir.signingPk)).toMatchObject({
+      outcome: 'unauthenticated', aSigned: true, bSigned: false, equivocationProven: false,
+    });
+  });
+
   it('emits native-verifiable pure Ed25519 signatures bound to the actual head and binding', async () => {
     const { dir } = await setup();
     const response = await dir.lookup('bob', 'main', null);

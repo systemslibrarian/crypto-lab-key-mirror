@@ -578,7 +578,7 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
 
   /* ── Exhibit 5: the monitor's audit ────────────────────────────────────── */
   await page.locator('#monitor-run').click();
-  await expect(page.getByText('INTRUSION FOUND')).toBeVisible();
+  await expect(page.getByText('INVESTIGATE —', { exact: false })).toBeVisible();
   await scan(page, `${theme} / monitor found the planted key`);
 
   /* ── Back to honest: the exhibit-1 palette nobody had measured ─────────── */
