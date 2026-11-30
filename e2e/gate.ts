@@ -573,7 +573,12 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await scan(page, `${theme} / vrf derived for an unseeded name`);
 
   await page.locator('#vrf-tamper').click();
-  await expect(page.getByText('REJECTED — the directory cannot forge')).toBeVisible();
+  // The chip was reworded when the lab corrected who produces and verifies
+  // label proofs: tampering one proof and seeing it rejected shows that this
+  // modification was caught, not that the directory 'cannot forge' in
+  // general. That commit carried [skip ci], so this assertion has been
+  // failing unseen ever since.
+  await expect(page.getByText('REJECTED — the modified proof failed verification')).toBeVisible();
   await scan(page, `${theme} / vrf proof tampered and rejected`);
 
   /* ── Exhibit 5: the monitor's audit ────────────────────────────────────── */
