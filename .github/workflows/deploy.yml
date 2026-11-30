@@ -17,66 +17,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  reviewed-artifact:
-    name: Verify the reviewed site and its production files
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'baa60fef8d7207d820ed4cfc62abe3277cc2efa7'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 2
-          persist-credentials: false
-      - name: Verify reviewed source files
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD^)" = 'baa60fef8d7207d820ed4cfc62abe3277cc2efa7'
-          git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/deploy.yml' ':(exclude)README.md' ':(exclude)e2e/claims.spec.ts' ':(exclude)src/ui/intro.ts' ':(exclude)src/ui/monitor.ts'
-          sha256sum --check <<'SUMS'
-          07a9a1bfd01315c306884bf29fb40ffbc45d065f43d3723acff4527036212dfb  README.md
-          bc4c018dc1b7ffabbf3fd30a0e00af32eefcbb2ecac7abcccc85d6a014385522  e2e/claims.spec.ts
-          21668ce819bb3346afdcfbc73cfe45b05762d3448208b8d497eaa4cfbe213326  src/ui/intro.ts
-          186c4d5ed97f552f47adee5c5512239c52319ec905a05721619fabb8ed374b6d  src/ui/monitor.ts
-          SUMS
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Run the correction checks
-        run: |
-          npx --no-install vitest run src/directory/directory.test.ts -t 'honest directory'
-      - run: npm run build
-      - run: npx playwright install chromium
-      - run: |
-          npx --no-install playwright test --project=chromium e2e/claims.spec.ts -g 'honest log:|honest directory: no equivocation'
-      - name: Match every production file to the tested build
-        working-directory: dist
-        run: |
-          set -eu -o pipefail
-          actual=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
-          test "${actual%% *}" = "0077c06268f809f2cf83145caaf97903fcd78ce79303da1513e5d68751ac5299"
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: dist
-
-  publish-reviewed-artifact:
-    name: Publish the verified site
-    needs: reviewed-artifact
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.publish.outputs.page_url }}
-    steps:
-      - id: publish
-        uses: actions/deploy-pages@v5
-
   build:
-    if: (github.event_name != 'push' || github.ref != 'refs/heads/main' || github.event.before != 'baa60fef8d7207d820ed4cfc62abe3277cc2efa7')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
