@@ -585,11 +585,11 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await expect(page.locator('.label-list li.label-mine')).toHaveCount(1);
   await scan(page, `${theme} / vrf derived for the default name`);
 
-  // A name that is NOT one of the 22 seeded users takes the other branch of
-  // `renderObserver`: the list grows by one rather than highlighting a row.
+  // A proof for an unseeded name leaves the published classroom directory unchanged.
   await page.locator('#vrf-name').fill('zebedee');
   await page.locator('#vrf-derive').click();
-  await expect(page.locator('.label-list li')).toHaveCount(23);
+  await expect(page.locator('.label-list li')).toHaveCount(22);
+  await expect(page.locator('.label-list li.label-mine')).toHaveCount(0);
   await scan(page, `${theme} / vrf derived for an unseeded name`);
 
   await page.locator('#vrf-tamper').click();

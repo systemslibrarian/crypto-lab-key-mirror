@@ -365,26 +365,34 @@ test('exhibit 4 — the observer list counts and sorts what it claims', async ({
   const baseline = await num(page, 'h3:has-text("What an observer sees")', /sees: (\d+) opaque labels/);
   expect(await page.locator('.label-list li').count()).toBe(baseline);
 
-  // A name that is NOT already in the directory must add exactly one row.
+  // The proof for an unlisted name does not add a published directory entry.
   await page.locator('#vrf-name').fill('zaphod');
   await page.locator('#vrf-derive').click();
   const after = await num(page, 'h3:has-text("What an observer sees")', /sees: (\d+) opaque labels/);
-  expect(after).toBe(baseline + 1);
+  expect(after).toBe(baseline);
   const rows = await page.locator('.label-list li code').allInnerTexts();
   expect(rows).toHaveLength(after);
 
-  // Exactly one row is the derived one, and it is highlighted.
-  await expect(page.locator('.label-mine')).toHaveCount(1);
-  await expect(page.locator('.label-mine')).toContainText('label proved by the directory');
+  await expect(page.locator('.label-mine')).toHaveCount(0);
+  await expect(page.getByText('This username has no row in the classroom catalog.', { exact: false })).toBeVisible();
 
   // The page claims rows are sorted by label (tree order). Check it.
   const labels = rows.map((r) => r.match(/label ([0-9a-f]+)/)![1]);
   expect(labels).toEqual([...labels].sort());
 
-  // A name already in the directory must NOT add a row.
-  await page.locator('#vrf-name').fill('bob');
+  await page.locator('#vrf-name').fill('carol');
+  await expect(page.locator('#vrf-tamper')).toBeDisabled();
+  await expect(page.getByText('Username changed. Derive a label for the current name.')).toBeVisible();
+  await expect(page.locator('.label-mine')).toHaveCount(0);
   await page.locator('#vrf-derive').click();
   expect(await num(page, 'h3:has-text("What an observer sees")', /sees: (\d+) opaque labels/)).toBe(baseline);
+  await expect(page.locator('.label-mine')).toHaveCount(1);
+  await expect(page.locator('.label-mine')).toContainText('label proved by the directory');
+  const accessibility = await new AxeBuilder({ page })
+    .include('section[aria-labelledby="vrf-h"]')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+  expect(accessibility.violations).toEqual([]);
 });
 
 test('exhibit 4 — one flipped bit in the proof is rejected', async ({ page }) => {

@@ -40,8 +40,7 @@ export function mountVrf(container: HTMLElement): void {
     clear(observer);
     // Every account's real VRF label, sorted by label — i.e. tree order, which
     // is exactly what an observer walking the published tree would see.
-    const searchSet = highlight && !DIRECTORY_USERS.includes(highlight) ? [...DIRECTORY_USERS, highlight] : DIRECTORY_USERS;
-    const labels = searchSet
+    const labels = DIRECTORY_USERS
       .map((u) => ({ u, beta: vrfProve(state.vrfSk, utf8ToBytes(u)).beta }))
       .sort((a, b) => bytesToHex(a.beta).localeCompare(bytesToHex(b.beta)));
     const ul = el('ul', { className: 'label-list', role: 'list' });
@@ -61,9 +60,11 @@ export function mountVrf(container: HTMLElement): void {
       el(
         'p',
         { className: 'note' },
-        highlight
+        highlight && DIRECTORY_USERS.includes(highlight)
           ? `The directory generated the proof for the highlighted username. Anyone with its public VRF key, the username and that proof can verify the label.`
-          : `Ask the directory to prove a username’s label and see which row it highlights.`,
+          : highlight
+            ? 'The directory can prove the label for any username. This username has no row in the classroom catalog.'
+            : 'Ask the directory to prove a username’s label. The table highlights a row only for an existing classroom account.',
       ),
       el('div', { className: 'label-scroll', tabindex: '0', role: 'region', 'aria-label': 'Published directory labels' }, ul),
       el(
@@ -98,11 +99,11 @@ export function mountVrf(container: HTMLElement): void {
         el('dt', {}, 'try-and-increment counter'),
         el('dd', {}, `hashed to the curve on ctr = ${proof.intermediates.ctr}`),
       ),
-      resultChip('ECVRF_verify(pk, α, π) — run as the user', ver.valid),
+      resultChip('Client verifies ECVRF_verify(pk, α, π)', ver.valid),
       el(
         'p',
         { className: 'note' },
-        'Verification establishes the full output β for this username and public key. Its first 24 bits select the displayed slot. Distinct outputs can share those bits. Checking that a record is in the tree takes a separate inclusion proof.',
+        'Verification establishes the full 64-byte RFC output β for this username and public key. Its first 24 bits select the classroom slot, so distinct outputs can share a slot. The KEYTRANS draft’s Ed25519 suite uses a 32-byte output and an 80-byte proof. Checking that a record is in the tree takes a separate inclusion proof.',
       ),
     );
     renderObserver(name);
@@ -136,16 +137,25 @@ export function mountVrf(container: HTMLElement): void {
 
   deriveBtn.addEventListener('click', derive);
   tamperBtn.addEventListener('click', tamper);
+  nameInput.addEventListener('input', () => {
+    if (!lastPi || (nameInput.value.trim() || 'bob') === lastName) return;
+    lastPi = null;
+    lastName = '';
+    tamperBtn.disabled = true;
+    clear(out);
+    out.append(el('p', { className: 'note' }, 'Username changed. Derive a label for the current name.'));
+    renderObserver(null);
+  });
 
   container.append(
     el(
       'section',
       { className: 'panel', 'aria-labelledby': 'vrf-h' },
-      el('h2', { id: 'vrf-h' }, '4 · Label privacy — the directory that doesn’t leak its users'),
+      el('h2', { id: 'vrf-h' }, '4 · Label privacy against offline enumeration'),
       el(
         'p',
         { className: 'panel-lede' },
-        'A transparent directory has a side effect: publishing every username would hand the world a membership list. KEYTRANS-style systems fix this by addressing the tree with a verifiable random function of the username — real ECVRF (RFC 9381) below, the same construction our tests pin to the spec’s vectors.',
+        'A public list of usernames exposes membership. KEYTRANS-style systems use a verifiable random function to limit offline guessing against published labels. The directory still sees the username for each query, and query access controls what requesting clients can learn. This exhibit shows the full RFC 9381 output and a 24-bit classroom slot.',
       ),
       el(
         'div',
