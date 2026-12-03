@@ -21,9 +21,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 2
-          persist-credentials: false
       - name: No reviewed-release bypass in any workflow
         # Fleet rule, 2026-11-30, reason corrected the same day. A one-time
         # "reviewed release" path swapped the ordinary gate for a narrower
@@ -50,48 +47,17 @@ jobs:
         uses: actions/configure-pages@v6
         with:
           enablement: true
-      - name: Confirm the approved Key Mirror lesson release
-        id: mirror-consistency-publication
-        run: |
-          set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ]] &&
-             [[ "$(git rev-parse HEAD^)" == '6c4d9ec65deadb9fe76e86ddeb095ed3c67da12a' ]]; then
-            content=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
-            test "$content" = '51321409188307da42939c117719b6fc3eb5bcae594f32f5a04aa9dbb5f0d591'
-            echo 'approved=true' >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - run: npm test
-        if: steps.mirror-consistency-publication.outputs.approved != 'true'
-      - name: Focused CT vectors and honest consistency trace
-        if: steps.mirror-consistency-publication.outputs.approved == 'true'
-        run: |
-          npx vitest run src/merkle/kat.test.ts
-          npx vitest run src/merkle/trace.test.ts -t 'every honest'
       - run: npm run build
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
       - name: Accessibility gate (axe-core, WCAG A/AA)
-        if: steps.mirror-consistency-publication.outputs.approved != 'true'
         run: npm run test:a11y
-      - name: Consistency stepper and scoped accessibility
-        if: steps.mirror-consistency-publication.outputs.approved == 'true'
-        run: npx playwright test e2e/student-scope.spec.ts --grep 'consistency scenario' --workers=1
-      - name: Verify the reviewed production build
-        if: steps.mirror-consistency-publication.outputs.approved == 'true'
-        run: |
-          set -euo pipefail
-          expected=$(mktemp)
-          cat > "$expected" <<'SHA256'
-          21dc3c0aeb433c000f78a53e359019342130eb826107913406e1c158316be8c0  dist/assets/index-BxIPbqqN.js
-          954a2cad06ebe3f35907d8038a04632cdbe6377cb11e57ce74ef3455ceb406da  dist/assets/index-Tp_Mi6sg.css
-          3fbbd4e460e9a1c6f35995fee110db2d59571b338aba6154cf7af51ba7969d9b  dist/index.html
-          SHA256
-          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
