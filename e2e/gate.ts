@@ -577,7 +577,7 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
     await expect(page.locator('#stepper-next')).toBeDisabled();
     await scan(page, `${theme} / stepper ${scenario}, complete`);
   }
-  await expect(page.getByText('FORK EXPOSED')).toBeVisible();
+  await expect(page.getByText('CONSISTENCY PROOF REJECTED')).toBeVisible();
 
   /* ── Exhibit 4: VRF derive, then the tamper rejection ──────────────────── */
   await page.locator('#vrf-derive').click();

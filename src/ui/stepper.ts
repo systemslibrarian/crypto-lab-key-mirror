@@ -43,8 +43,8 @@ async function buildScenario(which: Scenario): Promise<Prepared> {
       newRoot: await main.root(7),
       proof: await main.proveConsistency(6, 7),
       trace: await traceConsistency(6, oldRoot, 7, await main.root(7), await main.proveConsistency(6, 7)),
-      oldLabel: 'root Alice already holds (size 6)',
-      newLabel: 'new signed root (size 7) — an honest append',
+      oldLabel: 'example old root (size 6)',
+      newLabel: 'example new root (size 7) — an honest append',
     };
   }
 
@@ -83,6 +83,7 @@ export function mountStepper(container: HTMLElement): void {
   const radioFork = el('input', { type: 'radio', name: 'scenario', id: 'scn-fork', value: 'fork' }) as HTMLInputElement;
 
   let prepared: Prepared | null = null;
+  let scenarioRevision = 0;
   let shown = 0;
   let rows: HTMLTableRowElement[] = [];
 
@@ -147,7 +148,7 @@ export function mountStepper(container: HTMLElement): void {
             'p',
             { className: 'chip chip-neutral' },
             el('span', { className: 'chip-icon', 'aria-hidden': 'true' }, t.frMatchesOld ? '✓' : '✗'),
-            t.frMatchesOld ? 'old root reconstructed exactly' : 'MISMATCH — this proof does not contain Alice’s history',
+            t.frMatchesOld ? 'old root reconstructed exactly' : 'MISMATCH — this proof did not reconstruct the old root',
           ),
         ),
         el(
@@ -174,11 +175,11 @@ export function mountStepper(container: HTMLElement): void {
       );
     } else {
       verdictSlot.append(
-        verdictChip('safe', 'FORK EXPOSED — no consistency proof can connect two histories'),
+        verdictChip('warn', 'CONSISTENCY PROOF REJECTED — extension not established'),
         el(
           'p',
           { className: 'note' },
-          `The verifier fails closed: ${t.failReason}. This is the “append-only” promise doing its job — once Alice holds a signed head of the forked history, the server is mathematically stuck with its lie.`,
+          `The verifier fails closed: ${t.failReason}. This fixture supplies two different histories. In a real check, one failed proof does not by itself identify the reason for the mismatch.`,
         ),
       );
     }
@@ -187,11 +188,23 @@ export function mountStepper(container: HTMLElement): void {
 
   async function reset(): Promise<void> {
     const which: Scenario = radioFork.checked ? 'fork' : 'append';
-    statusLine.textContent = 'building logs and proof…';
-    prepared = await buildScenario(which);
+    const revision = ++scenarioRevision;
+    prepared = null;
     shown = 0;
     renderTable();
     clear(finalRegion);
+    nextBtn.disabled = true;
+    allBtn.disabled = true;
+    statusLine.textContent = 'building logs and proof…';
+    try {
+      const result = await buildScenario(which);
+      if (revision !== scenarioRevision) return;
+      prepared = result;
+    } catch {
+      if (revision === scenarioRevision) statusLine.textContent = 'Could not prepare this proof. Choose a scenario to retry.';
+      return;
+    }
+    renderTable();
     nextBtn.disabled = false;
     allBtn.disabled = false;
     statusLine.textContent =
@@ -229,7 +242,7 @@ export function mountStepper(container: HTMLElement): void {
       el(
         'p',
         { className: 'panel-lede' },
-        'A consistency proof lets a client verify that a new tree head extends the old one it already trusts — append-only, nothing retracted. Walk the real verifier: it rebuilds both roots from a handful of internal nodes and compares them byte-for-byte.',
+        'A consistency proof lets a client check that a new root extends an old root it trusts. This stepper compares fixture roots and does not check head signatures. It rebuilds both roots and compares them byte-for-byte.',
       ),
       el(
         'fieldset',

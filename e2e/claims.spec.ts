@@ -314,7 +314,7 @@ test('exhibit 3 — forked history fails closed, and says which root did not mat
   await page.locator('#stepper-all').click();
   await expect(page.locator('.trace-table tbody tr')).toHaveCount(nodes);
 
-  await expect(page.locator('.chip-ok')).toContainText('FORK EXPOSED — no consistency proof can connect two histories');
+  await expect(page.getByText('CONSISTENCY PROOF REJECTED — extension not established')).toBeVisible();
   await expect(page.locator('.chip-neutral', { hasText: 'MISMATCH — this proof does not contain Alice’s history' })).toBeVisible();
   // The stated reason is the real failReason from the verifier.
   await expect(page.locator('.note', { hasText: 'The verifier fails closed' })).toContainText(

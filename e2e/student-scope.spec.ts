@@ -1,5 +1,46 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { createHash } from 'node:crypto';
+
+test('consistency scenario changes retire the old table and verdict immediately', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 910 });
+  await page.goto('./');
+  const panel = page.locator('section[aria-labelledby="stepper-h"]');
+  const all = panel.getByRole('button', { name: 'Run all steps' });
+  await all.click();
+  await expect(panel.getByText(/APPEND PROVEN/)).toBeVisible();
+  const merkleRoot = (leaves: readonly string[]): Buffer => {
+    if (leaves.length === 1) return createHash('sha256').update(Buffer.from([0])).update(leaves[0]).digest();
+    const boundary = 2 ** Math.floor(Math.log2(leaves.length - 1));
+    return createHash('sha256').update(Buffer.from([1])).update(merkleRoot(leaves.slice(0, boundary)))
+      .update(merkleRoot(leaves.slice(boundary))).digest();
+  };
+  const oldEntries = ['alice:key1', 'bob:key1', 'carol:key1', 'dave:key1', 'erin:key1', 'frank:key1'];
+  await expect(panel.locator('.verdict-slot').nth(0)).toContainText(merkleRoot(oldEntries).toString('hex'));
+  await expect(panel.locator('.verdict-slot').nth(1)).toContainText(merkleRoot([...oldEntries, 'grace:key1']).toString('hex'));
+  const during = await panel.evaluate(section => {
+    const fork = section.querySelector<HTMLInputElement>('#scn-fork')!;
+    const append = section.querySelector<HTMLInputElement>('#scn-append')!;
+    fork.click();
+    append.click();
+    return {
+      buttonsDisabled: [...section.querySelectorAll<HTMLButtonElement>('.controls button')].every(button => button.disabled),
+      hasOldRows: section.querySelectorAll('.trace-table tbody tr').length > 0,
+      hasOldVerdict: section.textContent?.includes('APPEND PROVEN'),
+    };
+  });
+  expect(during).toEqual({ buttonsDisabled: true, hasOldRows: false, hasOldVerdict: false });
+  await expect(panel).toContainText('does root(6) extend into root(7)?');
+  await all.click();
+  await expect(panel.getByText(/APPEND PROVEN/)).toBeVisible();
+  await panel.locator('#scn-fork').check();
+  await all.click();
+  await expect(panel.getByText('CONSISTENCY PROOF REJECTED — extension not established')).toBeVisible();
+  await expect(panel).toContainText('one failed proof does not by itself identify the reason');
+  const scan = await new AxeBuilder({ page }).include('section[aria-labelledby="stepper-h"]')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
 
 test('an ordinary Key Mirror run verifies both tags and Reset retires evidence', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 910 });
