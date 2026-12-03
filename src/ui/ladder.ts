@@ -14,11 +14,11 @@ import { clear, el, hexDiff, liveRegion, verdictChip } from './dom';
 import { getState } from './state';
 
 const LAYER_LESSON: Record<DefenseLayer, string> = {
-  0: 'Alice checked nothing, so there was nothing to fail. Pure trust.',
-  1: 'Authentication ≠ consistency. The signature proves the answer came from the directory — and the directory happily signs its lie. Alice now has a *signed* wrong key.',
-  2: 'An inclusion proof proves membership in *a* tree. The malicious directory simply keeps two trees and proves Alice’s lie into hers. Every hash checks out.',
-  3: 'A consistency proof shows *her own* view was never rewritten — append-only per victim. The directory maintains two append-only histories in parallel, one per audience, and never needs to retract anything.',
-  4: 'Alice and Carol finally compare notes: two tree heads for the same epoch and size, both validly signed, different roots. There is no innocent explanation — the signed pair is transferable proof of equivocation.',
+  0: 'Both clients accepted the directory’s replies without running a cryptographic check.',
+  1: 'A valid signature authenticates the directory’s statement. It gives no independent evidence that the key is authorized.',
+  2: 'Inclusion establishes that a binding appears under the checked tree head. It gives no evidence of a latest binding or a shared history.',
+  3: 'A verified consistency proof links a client’s retained head to its later head and establishes an append-only history for that pair. The first contact has no earlier head to compare.',
+  4: 'Valid signatures authenticate each head. Comparing heads of the same epoch and size can establish agreement or expose a conflict between these two views.',
 };
 
 export function mountLadder(container: HTMLElement): void {
@@ -35,6 +35,12 @@ export function mountLadder(container: HTMLElement): void {
   // rewritten — and is lied to anyway.
   let alice = new DirectoryClient('alice', state.dir.signingPk);
   let carol = new DirectoryClient('carol', state.dir.signingPk);
+  let resultsRevision = 0;
+
+  function retireResults(): void {
+    resultsRevision += 1;
+    clear(results);
+  }
 
   function anchorState(): void {
     const a = alice.lastSTH ? `size ${alice.lastSTH.size} (epoch ${alice.lastSTH.epoch})` : 'nothing yet';
@@ -52,6 +58,7 @@ export function mountLadder(container: HTMLElement): void {
       value: String(n),
       ...(n === 0 ? { checked: true } : {}),
     }) as HTMLInputElement;
+    input.addEventListener('change', retireResults);
     radios.push(input);
     fields.append(el('span', { className: 'layer-opt' }, input, el('label', { for: `layer-${n}` }, `${n} — ${LAYER_NAMES[n]}`)));
   });
@@ -79,7 +86,8 @@ export function mountLadder(container: HTMLElement): void {
   }
 
   async function run(): Promise<void> {
-    clear(results);
+    retireResults();
+    const runRevision = resultsRevision;
     const layer = chosenLayer();
     const malicious = state.dir.isMalicious;
 
@@ -88,8 +96,18 @@ export function mountLadder(container: HTMLElement): void {
     const anchoredBefore = alice.lastSTH !== null;
     const resA = (await state.dir.lookup('bob', 'shadow', alice.lastSTH?.size ?? null))!;
     const resC = (await state.dir.lookup('bob', 'main', carol.lastSTH?.size ?? null))!;
-    const checksA = await alice.verify(resA, layer);
-    const checksC = await carol.verify(resC, layer);
+    if (runRevision !== resultsRevision) return;
+
+    // Publish the new anchors with the result for this selection.
+    const checkedAlice = new DirectoryClient(alice.name, state.dir.signingPk);
+    const checkedCarol = new DirectoryClient(carol.name, state.dir.signingPk);
+    checkedAlice.lastSTH = alice.lastSTH;
+    checkedCarol.lastSTH = carol.lastSTH;
+    const checksA = await checkedAlice.verify(resA, layer);
+    const checksC = await checkedCarol.verify(resC, layer);
+    if (runRevision !== resultsRevision) return;
+    alice = checkedAlice;
+    carol = checkedCarol;
     anchorState();
 
     const row1 = el('div', { className: 'verdict-row' });
@@ -120,7 +138,7 @@ export function mountLadder(container: HTMLElement): void {
     const checksSummary = el(
       'p',
       { className: 'chip chip-neutral' },
-      el('span', { className: 'chip-icon', 'aria-hidden': 'true' }, passed === performed.length ? '✓' : '✗'),
+      el('span', { className: 'chip-icon', 'aria-hidden': 'true' }, !performed.length ? '–' : passed === performed.length ? '✓' : '✗'),
       performed.length ? `${passed}/${performed.length} crypto checks passed` : 'No crypto checks performed',
       skipped ? ` · ${skipped} consistency checks skipped on first contact` : '',
     );
@@ -150,6 +168,11 @@ export function mountLadder(container: HTMLElement): void {
         );
       } else if (g.outcome === 'match') {
         verdictSlot.append(verdictChip('safe', 'Roots match for this pair of authenticated heads'));
+        verdictSlot.append(el(
+          'p',
+          { className: 'note' },
+          'Agreement here concerns the two directory views. Device compromise, unprotected backups, and untrusted messaging software remain separate risks.',
+        ));
       } else if (g.outcome === 'unauthenticated') {
         verdictSlot.append(verdictChip('warn', 'INCONCLUSIVE — a head did not authenticate'));
       } else {
@@ -176,7 +199,7 @@ export function mountLadder(container: HTMLElement): void {
           }
         }
       } else {
-        verdictSlot.append(verdictChip('safe', 'CONSISTENT — both users got the same key'));
+        verdictSlot.append(el('p', { className: 'chip chip-neutral' }, 'Both replies contain the same key in this run'));
       }
     }
     verdictSlot.append(el('p', { className: 'note' }, LAYER_LESSON[layer]));
@@ -187,12 +210,12 @@ export function mountLadder(container: HTMLElement): void {
   forgetBtn.addEventListener('click', () => {
     alice = new DirectoryClient('alice', state.dir.signingPk);
     carol = new DirectoryClient('carol', state.dir.signingPk);
-    clear(results);
+    retireResults();
     anchorState();
   });
   // Flipping the attack does NOT reset the clients — keeping their anchors is
   // the point. Just clear stale results.
-  state.onModeChange.push(() => clear(results));
+  state.onModeChange.push(retireResults);
 
   container.append(
     el(

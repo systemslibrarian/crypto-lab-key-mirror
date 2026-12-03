@@ -40,8 +40,8 @@ Security model: the **directory server is the adversary**. Clients verify everyt
 
 ## What Can Go Wrong
 
-- **Equivocation below the gossip layer is undetectable by design** — that is the lab's thesis, demonstrated with passing proofs, not asserted.
-- **Gossip compares views**: clients in disconnected groups may keep different views. Matching authenticated heads of the same epoch and size establish agreement for the pair. Different sizes or epochs need additional evidence. This exercise reports that comparison as inconclusive.
+- **Local verification covers one view.** Two separately consistent histories can both pass a client’s local checks. Detecting that split requires evidence from both views.
+- **Gossip compares views**: clients in disconnected groups may keep different views. Matching authenticated heads of the same epoch and size establish agreement for the pair. Different sizes or epochs need additional evidence. This exercise reports that comparison as inconclusive. Matching heads do not establish device, backup, or client-software security.
 - **Past disclosure remains.** Comparing signed heads can expose an earlier discrepancy. It cannot restore the confidentiality of a message already read by the holder of the substituted key.
 - **Nonce management belongs to the protocol.** The sealed-box exercise samples 96-bit nonces for a short browser session. A deployed AES-GCM protocol must maintain per-key nonce uniqueness across all senders and restarts and bound collision risk if it samples nonces. [NIST SP 800-38D §§8–8.3](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38d.pdf#page=26)
 - **Monitoring requires participation**: the manual audit button illustrates a recurring duty for Bob’s devices or a delegated monitor. An inclusion proof establishes publication under a signed tree head. Deciding whether Bob authorized the key requires independent device or key-history records. Later verification depends on retaining the signed head and proof.

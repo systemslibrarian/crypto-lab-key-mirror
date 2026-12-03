@@ -255,7 +255,7 @@ test('exhibit 2 — honest directory: no equivocation at any layer', async ({ pa
     if (layer === 4) {
       await expect(page.locator('.chip-ok')).toContainText('Roots match for this pair of authenticated heads');
     } else {
-      await expect(page.locator('.chip-ok')).toContainText('CONSISTENT — both users got the same key');
+      await expect(page.getByText('Both replies contain the same key in this run')).toBeVisible();
     }
     await expect(page.locator('#ladder-run').locator('..').locator('..')).not.toContainText('LIE UNDETECTED');
     // Both users got byte-identical keys.
