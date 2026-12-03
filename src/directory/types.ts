@@ -40,6 +40,8 @@ export interface LookupResponse {
 }
 
 export interface CheckResult {
+  /** This check had no anchor to compare to on first contact. */
+  skipped?: true;
   label: string;
   ok: boolean;
   detail: string;

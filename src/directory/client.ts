@@ -73,6 +73,7 @@ export class DirectoryClient {
         out.push({
           label: 'Merkle consistency proof',
           ok: true,
+          skipped: true,
           detail: 'first contact — nothing to be consistent with yet (trust on first use)',
         });
       } else if (res.consistency === null || res.consistency.fromSize !== this.lastSTH.size) {

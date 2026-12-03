@@ -70,7 +70,7 @@ export function mountLadder(container: HTMLElement): void {
         el(
           'li',
           { className: c.ok ? '' : 'check-fail' },
-          el('span', { className: 'check-label' }, `${c.ok ? '✓' : '✗'} ${c.label}`),
+          el('span', { className: 'check-label' }, `${c.skipped ? 'Skipped:' : c.ok ? '✓' : '✗'} ${c.label}`),
           el('div', { className: 'check-detail' }, c.detail),
         ),
       );
@@ -113,12 +113,16 @@ export function mountLadder(container: HTMLElement): void {
 
     // The verdict — SEPARATE from the checks, per the visual-semantics rule.
     const verdictSlot = el('div', { className: 'verdict-slot' }, el('p', { className: 'slot-title' }, 'Security verdict'));
-    const allChecksPassed = [...checksA, ...checksC].every((c) => c.ok);
+    const checks = [...checksA, ...checksC];
+    const performed = checks.filter((check) => !check.skipped);
+    const passed = performed.filter((check) => check.ok).length;
+    const skipped = checks.length - performed.length;
     const checksSummary = el(
       'p',
       { className: 'chip chip-neutral' },
-      el('span', { className: 'chip-icon', 'aria-hidden': 'true' }, allChecksPassed ? '✓' : '✗'),
-      `${[...checksA, ...checksC].filter((c) => c.ok).length}/${checksA.length + checksC.length} crypto checks passed`,
+      el('span', { className: 'chip-icon', 'aria-hidden': 'true' }, passed === performed.length ? '✓' : '✗'),
+      performed.length ? `${passed}/${performed.length} crypto checks passed` : 'No crypto checks performed',
+      skipped ? ` · ${skipped} consistency checks skipped on first contact` : '',
     );
 
     if (layer === 4) {
