@@ -14,7 +14,7 @@ export function mountScope(container: HTMLElement): void {
       el(
         'p',
         { className: 'honesty' },
-        'Transparency is DETECTION, not prevention. In every attack run above, Mallory read Alice’s messages — and detection did not undo that. What transparency changes is the cost: a client can keep signed heads and proofs for another party to verify. Evidence remains available only while someone retains it. If clients lose their state, stay offline beyond the monitoring window, or never exchange views, a discrepancy can go undetected.',
+        'Transparency helps detect inconsistent directory views. A client can keep signed heads and proofs for another party to verify. Later detection leaves any earlier disclosure in place. Evidence remains available only while someone retains it. If clients lose their state, stay offline beyond the monitoring window, or never exchange views, a discrepancy can go undetected.',
       ),
       el(
         'ul',
@@ -26,7 +26,9 @@ export function mountScope(container: HTMLElement): void {
           el(
             'div',
             { className: 'check-detail' },
-            'The E2EE here is a single sealed box, deliberately minimal. Group keys, session setup, and self-healing ratchets are their own labs: ',
+            'The sealed-box exercise samples 96-bit nonces for a short browser session. Deployed AES-GCM requires managing nonce uniqueness under each key and bounding collision risk. See ',
+            a('https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38d.pdf#page=26', 'NIST SP 800-38D §§8–8.3'),
+            '. Group keys, session setup, and ratchets are their own labs: ',
             a(LABS.mlsGroup, 'mls-group'),
             ', ',
             a(LABS.x3dhWire, 'x3dh-wire'),

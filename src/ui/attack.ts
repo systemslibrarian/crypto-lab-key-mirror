@@ -537,7 +537,7 @@ export function mountAttack(container: HTMLElement): void {
       el(
         'p',
         { className: 'panel-lede' },
-        'Alice and Carol both ask the directory for Bob’s public key. An honest directory gives one answer. A malicious one gives Alice the attacker’s key and Carol the real one — and both of their encrypted conversations work perfectly.',
+        'Alice and Carol both ask the directory for Bob’s public key. An honest directory gives both Bob’s key. When the directory returns a substituted key, a valid authentication tag alone cannot establish whose key Alice used.',
       ),
       el(
         'div',
@@ -585,11 +585,11 @@ export function mountAttack(container: HTMLElement): void {
         el(
           'p',
           { className: 'note' },
-          'The sealed box here is X25519 ECDH → HKDF-SHA-256 → AES-256-GCM (the same shape as a Signal session setup’s first hop). Its security theorem is conditional: “only the holder of the recipient private key can decrypt.” The theorem binds ciphertexts to a ',
+          'This classroom sealed box combines X25519 ECDH, HKDF-SHA-256 and AES-256-GCM. A valid tag checks the bytes under the derived ',
           el('em', {}, 'key'),
           ', never to a ',
           el('em', {}, 'name'),
-          '. The name→key binding is exactly the part the directory controls — and exactly the part transparency audits. Substituting the key changes nothing the algorithms can observe: every DH, KDF, and tag check is distributionally identical.',
+          '. A client needs independent authentication of that name-to-key binding. This is the directory claim a transparency mechanism helps clients audit.',
         ),
       ),
     ),

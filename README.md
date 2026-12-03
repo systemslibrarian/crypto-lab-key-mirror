@@ -6,7 +6,7 @@ A key directory that can lie to one user and tell the truth to another, and the 
 
 ## What It Is
 
-Many end-to-end-encrypted messengers use a server directory to distribute public keys. The encryption (here: X25519 ECDH → HKDF-SHA-256 → AES-256-GCM) answers *"can anyone else read this?"* — it cannot answer *"whose key did I encrypt to?"* If the server **equivocates** — shows Alice a substituted key for Bob while showing Carol the real one — the encryption is perfect and the security is zero.
+Many end-to-end-encrypted messengers use a server directory to distribute public keys. The sealed box here uses X25519 ECDH, HKDF-SHA-256 and AES-256-GCM. A valid tag verifies the protected message under the selected key. If the server shows Alice a substituted key for Bob while showing Carol the real one, a valid tag still gives Alice no evidence that she selected Bob’s key.
 
 This demo runs that attack first, against real crypto, then rebuilds the defense one layer at a time:
 
@@ -42,7 +42,8 @@ Security model: the **directory server is the adversary**. Clients verify everyt
 
 - **Equivocation below the gossip layer is undetectable by design** — that is the lab's thesis, demonstrated with passing proofs, not asserted.
 - **Gossip compares views**: clients in disconnected groups may keep different views. Matching authenticated heads of the same epoch and size establish agreement for the pair. Different sizes or epochs need additional evidence. This exercise reports that comparison as inconclusive.
-- **Detection is retroactive.** Messages sent to the substituted key before detection are compromised, permanently.
+- **Past disclosure remains.** Comparing signed heads can expose an earlier discrepancy. It cannot restore the confidentiality of a message already read by the holder of the substituted key.
+- **Nonce management belongs to the protocol.** The sealed-box exercise samples 96-bit nonces for a short browser session. A deployed AES-GCM protocol must maintain per-key nonce uniqueness across all senders and restarts and bound collision risk if it samples nonces. [NIST SP 800-38D §§8–8.3](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38d.pdf#page=26)
 - **Monitoring requires participation**: the manual audit button illustrates a recurring duty for Bob’s devices or a delegated monitor. An inclusion proof establishes publication under a signed tree head. Deciding whether Bob authorized the key requires independent device or key-history records. Later verification depends on retaining the signed head and proof.
 - **Trust on first use remains**: the first head is anchored after signature and inclusion checks. A previously anchored head advances only after consistency is checked. Publication in the flat log proves neither that the binding is the latest version nor that the head is recent.
 
