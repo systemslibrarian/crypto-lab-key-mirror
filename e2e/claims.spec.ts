@@ -236,7 +236,7 @@ test('exhibit 2 — layer 4 gossip proves equivocation from two validly signed h
   expect(await gossipSlot.locator('.hex-diff').count()).toBeGreaterThan(0);
 
   await expect(page.locator('.chip-ok')).toContainText(
-    'EQUIVOCATION PROVEN — two signed heads, same epoch, different roots',
+    'EQUIVOCATION PROVEN — authenticated heads at the same epoch and size have different roots',
   );
   await expect(page.locator('.chip-warn')).toContainText(
     'Detection, not prevention — messages Alice already sent were already read',

@@ -163,7 +163,7 @@ export function mountLadder(container: HTMLElement): void {
       verdictSlot.append(checksSummary);
       if (g.equivocationProven) {
         verdictSlot.append(
-          verdictChip('safe', 'EQUIVOCATION PROVEN — two signed heads, same epoch, different roots'),
+          verdictChip('safe', 'EQUIVOCATION PROVEN — authenticated heads at the same epoch and size have different roots'),
           verdictChip('warn', 'Detection, not prevention — messages Alice already sent were already read'),
         );
       } else if (g.outcome === 'match') {
@@ -171,7 +171,7 @@ export function mountLadder(container: HTMLElement): void {
         verdictSlot.append(el(
           'p',
           { className: 'note' },
-          'Agreement here concerns the two directory views. Device compromise, unprotected backups, and untrusted messaging software remain separate risks.',
+          'Agreement here covers these two views at the displayed epoch and size. Device compromise, unprotected backups, and untrusted messaging software remain separate risks.',
         ));
       } else if (g.outcome === 'unauthenticated') {
         verdictSlot.append(verdictChip('warn', 'INCONCLUSIVE — a head did not authenticate'));

@@ -22,7 +22,7 @@ Security model: the **directory server is the adversary**. Clients verify everyt
 ## Exhibits
 
 1. **The lie** — flip the directory to malicious and step through Alice's lookup, her AES-GCM-sealed message landing on Mallory's key, the re-encrypted forward Bob never questions, and Carol getting the truth. Cryptographic results and the security verdict are rendered separately: every tag verifies *and* the verdict is alarm.
-2. **The defense, layer by layer** — run the same attack at layers 0–4: bare trust, signed responses, inclusion proofs, consistency proofs, gossip. Layers 0–3 pass every genuine check while the lie stands; layer 4 produces two validly signed heads for the same epoch with different roots — transferable proof of equivocation.
+2. **The defense, layer by layer** — run the same attack at layers 0–4: bare trust, signed responses, inclusion proofs, consistency proofs, gossip. Layers 0–3 pass every genuine check while the lie stands; layer 4 compares Alice’s and Carol’s authenticated heads. Different roots at the same epoch and size demonstrate a conflict between those views.
 3. **Consistency proofs, byte by byte** — step the RFC 9162 verifier through an honest append and a fixture with different histories. The panel compares fixture roots without checking signatures. A failed proof means the extension did not verify, and the failure alone does not establish what caused it.
 4. **Label privacy** — the directory uses its secret VRF key to prove the mapping for a username. Anyone with the username, directory public key and proof can verify the 64-byte output. The display takes its first 24 bits as a teaching slot. A directory client with query access can request a proof for a name. [Worked example and field sizes](https://crypto-lab.systemslibrarian.dev/learn/student-corrections/#key-mirror)
 5. **Monitoring** — the exercise inspects a selected log view directly. It authenticates the tree head and checks inclusion for the displayed bindings. An unfamiliar key calls for investigation against independent authorization records.
@@ -30,7 +30,7 @@ Security model: the **directory server is the adversary**. Clients verify everyt
 ## When to Use It
 
 - Teaching why E2EE messengers (WhatsApp key transparency, iMessage Contact Key Verification, Signal's key-transparency-based automatic key verification, available since 11 August 2026) need a transparency layer at all.
-- Explaining the difference between *authentication* (layer 1), *membership* (layer 2), *append-only history* (layer 3), and *global consistency* (layer 4) — and why each one alone is insufficient.
+- Explaining the difference between *authentication* (layer 1), *membership* (layer 2), *append-only history* (layer 3), and *agreement between compared views* (layer 4) — and why each one alone is insufficient.
 - Showing what CONIKS/Parakeet/KEYTRANS-lineage systems actually detect, and what they don't.
 - **Do NOT use it** as a key-transparency implementation, as a KEYTRANS wire-format reference, or as evidence that any specific deployed system is secure. The Merkle log here is a flat binding log, not KEYTRANS's VRF-addressed prefix tree.
 

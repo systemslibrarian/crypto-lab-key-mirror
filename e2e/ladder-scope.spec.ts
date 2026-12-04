@@ -31,6 +31,7 @@ test('honest lookups distinguish agreement, skipped checks and retained anchors'
   await expect(verdict).toHaveCount(0);
   await run.click();
   await expect(verdict).toContainText('Roots match for this pair of authenticated heads');
+  await expect(verdict).toContainText('these two views at the displayed epoch and size');
   await expect(verdict).toContainText('unprotected backups');
   const scan = await new AxeBuilder({ page }).include('section[aria-labelledby="ladder-h"]')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();

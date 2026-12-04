@@ -123,7 +123,7 @@ export interface GossipResult {
   aSigned: boolean;
   bSigned: boolean;
   outcome: 'unauthenticated' | 'incomparable' | 'equivocation' | 'match';
-  /** true = equivocation proven: two validly signed heads, same epoch, different roots. */
+  /** true = equivocation proven: two validly signed heads at the same epoch and size, with different roots. */
   equivocationProven: boolean;
 }
 
