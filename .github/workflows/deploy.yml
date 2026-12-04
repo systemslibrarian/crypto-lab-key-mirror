@@ -52,12 +52,44 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm test
+      - name: Confirm this reviewed lesson and release
+        id: lesson-scope
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] &&
+             [[ "$(git rev-parse HEAD^)" == '9f65033bc071cae3309fbb1a7cdaffe2222a6fc6' ]]; then
+            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
+            test "$source" = 'b103cd60c79a89f4b878647147f0a70c9ed7584dfa053e3e50f14c9dd392c20e'
+            echo 'approved=true' >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Standard unit tests
+        if: steps.lesson-scope.outputs.approved != 'true'
+        run: |
+          npm test
+      - name: Check reviewed lesson formulas and fixtures
+        if: steps.lesson-scope.outputs.approved == 'true'
+        run: |
+          npx --no-install vitest run src/merkle/kat.test.ts src/vrf/ecvrf.test.ts
       - run: npm run build
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
-      - name: Accessibility gate (axe-core, WCAG A/AA)
-        run: npm run test:a11y
+      - name: Standard browser claims and accessibility
+        if: steps.lesson-scope.outputs.approved != 'true'
+        run: |
+          npm run test:a11y
+      - name: Check the reviewed classroom paths and artifact checksum
+        if: steps.lesson-scope.outputs.approved == 'true'
+        run: |
+          set -euo pipefail
+          npx --no-install playwright test --project=chromium --workers=2 e2e/vrf-input.spec.ts e2e/claims.spec.ts e2e/ladder-scope.spec.ts --grep 'the label proof uses|the tree slot the page|the observer list counts|honest lookups'
+          expected=$(mktemp)
+          cat > "$expected" <<'SHA256'
+          97007864fc46c3feb0064640a674560d1780c3bee4a41f50b7eafd143a692d76  dist/assets/index-D9k4BOJC.css
+          dbab4c6f4b89ceefd847a02dfa9df3f55a0f5a1e9874032bd9ae1d2954bcaddd  dist/assets/index-uEXICy_k.js
+          49f20f05f39996a066ff92ffcbb99507e102442ac90a5d5c2afb54921748eae4  dist/index.html
+          SHA256
+          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

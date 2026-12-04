@@ -77,7 +77,17 @@ export function mountVrf(container: HTMLElement): void {
 
   function derive(): void {
     clear(out);
-    const name = nameInput.value.trim() || 'bob';
+    const name = nameInput.value;
+    if (name.length === 0) {
+      lastName = '';
+      lastPi = null;
+      tamperBtn.disabled = true;
+      nameInput.setAttribute('aria-invalid', 'true');
+      out.append(el('p', { className: 'note' }, 'Enter a username before deriving a label.'));
+      renderObserver(null);
+      return;
+    }
+    nameInput.removeAttribute('aria-invalid');
     lastName = name;
     const proof = vrfProve(state.vrfSk, utf8ToBytes(name));
     lastPi = proof.pi;
@@ -89,7 +99,7 @@ export function mountVrf(container: HTMLElement): void {
         'dl',
         { className: 'kv' },
         el('dt', {}, 'username (VRF input α)'),
-        el('dd', {}, el('code', {}, name)),
+        el('dd', {}, el('code', { className: 'vrf-entered-name' }, name)),
         el('dt', {}, 'tree slot'),
         el('dd', {}, el('code', {}, String(treeIndex(proof.beta)))),
         el('dt', {}, 'label β = VRF(sk, α) — 64 bytes'),
@@ -138,7 +148,9 @@ export function mountVrf(container: HTMLElement): void {
   deriveBtn.addEventListener('click', derive);
   tamperBtn.addEventListener('click', tamper);
   nameInput.addEventListener('input', () => {
-    if (!lastPi || (nameInput.value.trim() || 'bob') === lastName) return;
+    const hadError = nameInput.hasAttribute('aria-invalid');
+    nameInput.removeAttribute('aria-invalid');
+    if (!hadError && (!lastPi || nameInput.value === lastName)) return;
     lastPi = null;
     lastName = '';
     tamperBtn.disabled = true;
@@ -155,7 +167,7 @@ export function mountVrf(container: HTMLElement): void {
       el(
         'p',
         { className: 'panel-lede' },
-        'A public list of usernames exposes membership. KEYTRANS-style systems use a verifiable random function to limit offline guessing against published labels. The directory still sees the username for each query, and query access controls what requesting clients can learn. This exhibit shows the full RFC 9381 output and a 24-bit classroom slot.',
+        'A public list of usernames exposes membership. KEYTRANS-style systems use a verifiable random function to limit offline guessing against published labels. The directory still sees the username for each query, and query access controls what requesting clients can learn. This exhibit shows the full RFC 9381 output and a 24-bit classroom slot. The proof uses the entered text, including spaces. An empty field produces no proof.',
       ),
       el(
         'div',

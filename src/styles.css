@@ -446,6 +446,7 @@ fieldset.layers legend { font-size: 0.78rem; font-weight: 600; color: var(--text
 .kv { display: grid; grid-template-columns: auto 1fr; gap: 0.3rem 0.7rem; margin: 0.4rem 0; }
 .kv dt { font-size: 0.8rem; font-weight: 600; color: var(--text-dim); }
 .kv dd { margin: 0; overflow-wrap: anywhere; font-size: 0.85rem; }
+.vrf-entered-name { white-space: pre-wrap; }
 
 /* Stepper table.
    `tabindex="0"` for WCAG 2.1.1 makes this an operable region, so under SC
