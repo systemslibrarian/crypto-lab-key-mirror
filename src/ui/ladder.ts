@@ -134,6 +134,7 @@ export function mountLadder(container: HTMLElement): void {
     const checks = [...checksA, ...checksC];
     const performed = checks.filter((check) => !check.skipped);
     const passed = performed.filter((check) => check.ok).length;
+    const checksFailed = passed < performed.length;
     const skipped = checks.length - performed.length;
     const checksSummary = el(
       'p',
@@ -167,12 +168,18 @@ export function mountLadder(container: HTMLElement): void {
           verdictChip('warn', 'Detection, not prevention — messages Alice already sent were already read'),
         );
       } else if (g.outcome === 'match') {
-        verdictSlot.append(verdictChip('safe', 'Roots match for this pair of authenticated heads'));
+        const agreement = 'Roots match for this pair of authenticated heads';
+        verdictSlot.append(checksFailed
+          ? el('p', { className: 'chip chip-neutral' }, agreement)
+          : verdictChip('safe', agreement));
         verdictSlot.append(el(
           'p',
           { className: 'note' },
           'Agreement here covers these two views at the displayed epoch and size. Device compromise, unprotected backups, and untrusted messaging software remain separate risks.',
         ));
+        if (checksFailed) {
+          verdictSlot.append(verdictChip('warn', 'LOCAL VERIFICATION FAILED — matching heads cannot substitute for a failed proof or signature check'));
+        }
       } else if (g.outcome === 'unauthenticated') {
         verdictSlot.append(verdictChip('warn', 'INCONCLUSIVE — a head did not authenticate'));
       } else {
@@ -181,7 +188,9 @@ export function mountLadder(container: HTMLElement): void {
     } else {
       results.append(el('div', { className: 'verdict-row' }, truthSlot));
       verdictSlot.append(checksSummary);
-      if (malicious) {
+      if (checksFailed) {
+        verdictSlot.append(verdictChip('warn', 'LOCAL VERIFICATION FAILED — at least one client rejected its evidence'));
+      } else if (malicious) {
         verdictSlot.append(
           verdictChip('alarm', `LIE UNDETECTED at layer ${layer} — Alice is encrypting to the attacker`),
         );

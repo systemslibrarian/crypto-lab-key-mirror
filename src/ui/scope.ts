@@ -66,6 +66,16 @@ export function mountScope(container: HTMLElement): void {
         el(
           'li',
           {},
+          el('span', { className: 'check-label' }, 'Setup, storage, and availability are assumed.'),
+          el(
+            'div',
+            { className: 'check-detail' },
+            'The page supplies a trusted directory signing key on load and keeps each client’s anchor in memory until reload. Deployed clients need to authenticate the directory key and retain their anchors across sessions. An absent head or proof leaves the corresponding check unverified.',
+          ),
+        ),
+        el(
+          'li',
+          {},
           el('span', { className: 'check-label' }, 'Not the CONIKS or KEYTRANS wire format.'),
           el(
             'div',

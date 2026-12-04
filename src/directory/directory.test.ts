@@ -25,6 +25,24 @@ async function setup() {
 }
 
 describe('honest directory', () => {
+  it('keeps the old anchor when authenticated matching heads lack a required local proof', async () => {
+    const { dir } = await setup();
+    const client = new DirectoryClient('alice', dir.signingPk);
+    const first = (await dir.lookup('bob', 'main', null))!;
+    await client.verify(first, 4);
+    await dir.register('dana', bytesToHex(generateKeyPair().publicKey));
+
+    const incomplete = (await dir.lookup('bob', 'main', null))!;
+    const complete = (await dir.lookup('bob', 'main', first.sth.size))!;
+    expect(gossip(incomplete.sth, complete.sth, dir.signingPk).outcome).toBe('match');
+    expect(await client.verify(incomplete, 4)).toContainEqual(
+      expect.objectContaining({ label: 'Merkle consistency proof', ok: false }),
+    );
+    expect(client.lastSTH).toBe(first.sth);
+    expect((await client.verify(complete, 4)).every((check) => check.ok)).toBe(true);
+    expect(client.lastSTH).toBe(complete.sth);
+  });
+
   it('requires authenticated heads of the same size and epoch for roots to count as a match', async () => {
     const { dir } = await setup();
     const earlier = await dir.signedTreeHead('main');
