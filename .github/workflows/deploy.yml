@@ -20,7 +20,7 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]]
-          test "$(git rev-parse HEAD^)" = '3688041c9e52e66e1be9b843548ad8613e026737'
+          test "$(git rev-parse HEAD^)" = '25c106497a6d4bd2f121373671d6f8410fa85623'
           source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
           test "$source" = '713bc5769a57e79c5b2d63f4c69d7ebc048cf9a33880ede7961482647a14aff6'
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
@@ -31,7 +31,8 @@ jobs:
       - run: npx --no-install vitest run src/merkle/kat.test.ts src/merkle/proofs.test.ts
       - run: npm run build
       - run: npx playwright install chromium
-      - run: npx --no-install playwright test e2e/monitor-rotation.spec.ts e2e/vrf-input.spec.ts e2e/claims.spec.ts --grep 'authorized rotation|label proof uses|honest append reconstructs|honest log: the audit' --workers=2
+      - run: >-
+          npx --no-install playwright test e2e/monitor-rotation.spec.ts e2e/vrf-input.spec.ts e2e/claims.spec.ts --grep 'authorized rotation|label proof uses|honest append reconstructs|honest log: the audit' --workers=2
       - name: Verify the exact Pages artifact
         run: |
           set -euo pipefail
