@@ -4,7 +4,8 @@
 
 import { bytesToHex } from '../core/bytes';
 import { monitorOwnBindings, verifySignedHead } from '../directory/client';
-import { bindingLeaf } from '../directory/server';
+import { bindingLeaf, KeyDirectory } from '../directory/server';
+import { generateKeyPair } from '../e2ee/box';
 import { verifyInclusion } from '../merkle/verify';
 import { clear, el, liveRegion, short, verdictChip } from './dom';
 import { getState } from './state';
@@ -13,19 +14,33 @@ export function mountMonitor(container: HTMLElement): void {
   const state = getState();
   const out = liveRegion();
   const auditBtn = el('button', { className: 'btn btn-primary', id: 'monitor-run', type: 'button' }, 'Bob: audit my own key history') as HTMLButtonElement;
+  const rotationBtn = el('button', { className: 'btn', id: 'monitor-rotation', type: 'button' }, 'Audit an authorized rotation');
   let auditVersion = 0;
 
-  async function audit(): Promise<void> {
+  async function audit(rotation: boolean): Promise<void> {
     const version = ++auditVersion;
-    clear(out);
-    const malicious = state.dir.isMalicious;
+    out.textContent = 'Checking the selected history…';
+    let dir = state.dir;
+    const originalKey = bytesToHex(state.bob.keys.publicKey);
+    const authorization = new Map([[originalKey, 'recognized key']]);
+    if (rotation) {
+      dir = new KeyDirectory();
+      const currentKey = bytesToHex(generateKeyPair().publicKey);
+      authorization.set(originalKey, 'recognized retired key');
+      authorization.set(currentKey, 'recognized current key');
+      // The local record is set independently of the two log registrations.
+      await dir.register('bob', originalKey);
+      await dir.register('bob', currentKey);
+    }
+
     // The teaching reconstruction reads the selected view directly.
     const view = 'shadow';
-    const bindings = state.dir.viewBindings(view);
-    const findings = monitorOwnBindings('bob', bindings, [bytesToHex(state.bob.keys.publicKey)]);
-    const sth = await state.dir.signedTreeHead(view);
+    const bindings = dir.viewBindings(view);
+    const findings = monitorOwnBindings('bob', bindings, [...authorization.keys()]);
+    const sth = await dir.signedTreeHead(view);
     if (version !== auditVersion) return;
-    if (!verifySignedHead(sth, state.dir.signingPk)) {
+    clear(out);
+    if (!verifySignedHead(sth, dir.signingPk)) {
       out.append(verdictChip('warn', 'AUDIT INCONCLUSIVE — the signed head did not authenticate'));
       return;
     }
@@ -33,7 +48,7 @@ export function mountMonitor(container: HTMLElement): void {
     const ul = el('ul', { className: 'checklist' });
     let allIncluded = findings.length > 0;
     for (const f of findings) {
-      const leafProof = await state.dir.inclusionProofFor(view, f.index);
+      const leafProof = await dir.inclusionProofFor(view, f.index);
       const included = await verifyInclusion(
         bindingLeaf(bindings[f.index]),
         f.index,
@@ -50,7 +65,7 @@ export function mountMonitor(container: HTMLElement): void {
           el(
             'span',
             { className: 'check-label' },
-            `epoch ${f.epoch}: ${short(f.keyHex, 18)} — ${included ? (f.recognized ? 'recognized key' : 'unrecognized key') : 'unverified binding'}`,
+            `epoch ${f.epoch}: ${short(f.keyHex, 18)} — ${included ? (f.recognized ? authorization.get(f.keyHex) : 'unrecognized key') : 'unverified binding'}`,
           ),
           el(
             'div',
@@ -77,25 +92,27 @@ export function mountMonitor(container: HTMLElement): void {
     } else {
       verdictSlot.append(
         verdictChip('safe', 'All checked bindings in this view have recognized keys'),
-        malicious
+        dir.isMalicious
           ? el('p', { className: 'note' }, 'The attack is on but the planted key sits in the view served to Alice — run Exhibit 1 first, then audit again.')
           : el('p', { className: 'note' }, 'The check covers Bob’s entries in the view inspected by the exercise.'),
       );
     }
 
-    out.append(
-      el('h3', {}, `Bob’s bindings in the selected log view (${findings.length} entr${findings.length === 1 ? 'y' : 'ies'})`),
-      ul,
-      el('div', { className: 'verdict-row' }, verdictSlot),
-    );
+    out.append(el('h3', {}, `Bob’s bindings in the selected log view (${findings.length} entr${findings.length === 1 ? 'y' : 'ies'})`));
+    if (rotation) {
+      out.append(el('p', { className: 'note' }, 'The independent authorization record lists the retired and current key. Both remain part of the history after rotation.'));
+    }
+    out.append(ul, el('div', { className: 'verdict-row' }, verdictSlot));
   }
 
-  auditBtn.addEventListener('click', () => {
+  function startAudit(rotation: boolean): void {
     const version = auditVersion + 1;
-    void audit().catch(() => {
+    void audit(rotation).catch(() => {
       if (version === auditVersion) out.replaceChildren(verdictChip('warn', 'AUDIT INCONCLUSIVE — evidence was unavailable'));
     });
-  });
+  }
+  auditBtn.addEventListener('click', () => startAudit(false));
+  rotationBtn.addEventListener('click', () => startAudit(true));
   state.onModeChange.push(() => {
     auditVersion++;
     clear(out);
@@ -109,9 +126,9 @@ export function mountMonitor(container: HTMLElement): void {
       el(
         'p',
         { className: 'panel-lede' },
-        'This button illustrates a recurring check by Bob’s device or a delegated monitor. The exercise can inspect the victim-facing view directly. Real monitors need access to that view and must keep the head and proof alongside independent authorization records.',
+        'This button illustrates a recurring check by Bob’s device or a delegated monitor. The first audit inspects the victim-facing view directly. The rotation example uses a separate log and an independent record of Bob’s retired and current keys. Real monitors need access to that view and must keep the head and proof alongside independent authorization records.',
       ),
-      el('div', { className: 'controls' }, auditBtn),
+      el('div', { className: 'controls' }, auditBtn, rotationBtn),
       out,
     ),
   );
