@@ -15,22 +15,24 @@ export function mountMonitor(container: HTMLElement): void {
   const out = liveRegion();
   const auditBtn = el('button', { className: 'btn btn-primary', id: 'monitor-run', type: 'button' }, 'Bob: audit my own key history') as HTMLButtonElement;
   const rotationBtn = el('button', { className: 'btn', id: 'monitor-rotation', type: 'button' }, 'Audit an authorized rotation');
+  const devicesBtn = el('button', { className: 'btn', id: 'monitor-devices', type: 'button' }, 'Audit two authorized devices');
+  type AuditScenario = 'selected' | 'rotation' | 'devices';
   let auditVersion = 0;
 
-  async function audit(rotation: boolean): Promise<void> {
+  async function audit(scenario: AuditScenario): Promise<void> {
     const version = ++auditVersion;
     out.textContent = 'Checking the selected history…';
     let dir = state.dir;
     const originalKey = bytesToHex(state.bob.keys.publicKey);
     const authorization = new Map([[originalKey, 'recognized key']]);
-    if (rotation) {
+    if (scenario !== 'selected') {
       dir = new KeyDirectory();
-      const currentKey = bytesToHex(generateKeyPair().publicKey);
-      authorization.set(originalKey, 'recognized retired key');
-      authorization.set(currentKey, 'recognized current key');
-      // The local record is set independently of the two log registrations.
+      const secondKey = bytesToHex(generateKeyPair().publicKey);
+      // This record assigns device status independently of the log.
+      authorization.set(originalKey, scenario === 'rotation' ? 'recognized retired key' : 'recognized active key · primary device');
+      authorization.set(secondKey, scenario === 'rotation' ? 'recognized current key' : 'recognized active key · secondary device');
       await dir.register('bob', originalKey);
-      await dir.register('bob', currentKey);
+      await dir.register('bob', secondKey);
     }
 
     // The teaching reconstruction reads the selected view directly.
@@ -99,20 +101,23 @@ export function mountMonitor(container: HTMLElement): void {
     }
 
     out.append(el('h3', {}, `Bob’s bindings in the selected log view (${findings.length} entr${findings.length === 1 ? 'y' : 'ies'})`));
-    if (rotation) {
+    if (scenario === 'rotation') {
       out.append(el('p', { className: 'note' }, 'The independent authorization record lists the retired and current key. Both remain part of the history after rotation.'));
+    } else if (scenario === 'devices') {
+      out.append(el('p', { className: 'note' }, 'The independent authorization record marks both devices active. The log proves each key was published. Their active status comes from the local record.'));
     }
     out.append(ul, el('div', { className: 'verdict-row' }, verdictSlot));
   }
 
-  function startAudit(rotation: boolean): void {
+  function startAudit(scenario: AuditScenario): void {
     const version = auditVersion + 1;
-    void audit(rotation).catch(() => {
+    void audit(scenario).catch(() => {
       if (version === auditVersion) out.replaceChildren(verdictChip('warn', 'AUDIT INCONCLUSIVE — evidence was unavailable'));
     });
   }
-  auditBtn.addEventListener('click', () => startAudit(false));
-  rotationBtn.addEventListener('click', () => startAudit(true));
+  auditBtn.addEventListener('click', () => startAudit('selected'));
+  rotationBtn.addEventListener('click', () => startAudit('rotation'));
+  devicesBtn.addEventListener('click', () => startAudit('devices'));
   state.onModeChange.push(() => {
     auditVersion++;
     clear(out);
@@ -126,9 +131,9 @@ export function mountMonitor(container: HTMLElement): void {
       el(
         'p',
         { className: 'panel-lede' },
-        'This button illustrates a recurring check by Bob’s device or a delegated monitor. The first audit inspects the victim-facing view directly. The rotation example uses a separate log and an independent record of Bob’s retired and current keys. Real monitors need access to that view and must keep the head and proof alongside independent authorization records.',
+        'This button illustrates a recurring check by Bob’s device or a delegated monitor. The first audit inspects the victim-facing view directly. The rotation and two-device examples use separate histories and independent local records to show which keys Bob authorized. Real monitors need access to that view and must keep the head and proof alongside independent authorization records.',
       ),
-      el('div', { className: 'controls' }, auditBtn, rotationBtn),
+      el('div', { className: 'controls' }, auditBtn, rotationBtn, devicesBtn),
       out,
     ),
   );

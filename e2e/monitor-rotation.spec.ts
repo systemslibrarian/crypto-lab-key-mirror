@@ -28,3 +28,26 @@ test('authorized rotation recognizes both keys in a separate verified history', 
   await expect(panel.getByRole('listitem')).toHaveCount(1);
   await expect(panel).not.toContainText('recognized retired key');
 });
+
+
+test('two authorized active device keys are recognized in the published history', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./');
+  const panel = page.getByRole('region', { name: /Monitoring/ });
+  const devices = panel.getByRole('button', { name: 'Audit two authorized devices' });
+  await devices.press('Enter');
+  await expect(devices).toBeFocused();
+  const rows = panel.getByRole('listitem');
+  await expect(rows).toHaveCount(2);
+  await expect(rows.nth(0)).toContainText('recognized active key · primary device');
+  await expect(rows.nth(1)).toContainText('recognized active key · secondary device');
+  for (const row of await rows.all()) {
+    await expect(row).toContainText('publication established');
+  }
+  await expect(panel).toContainText('All checked bindings in this view have recognized keys');
+  await expect(panel).toContainText('Their active status comes from the local record.');
+  await expect(panel).not.toContainText('INVESTIGATE');
+  const audit = await new AxeBuilder({ page }).include('[aria-labelledby="monitor-h"]')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect(audit.violations).toEqual([]);
+});
