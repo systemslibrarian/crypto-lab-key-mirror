@@ -18,6 +18,7 @@ test('honest lookups distinguish agreement, skipped checks and retained anchors'
   await expect(verdict).toHaveCount(0);
   await run.click();
   await expect(verdict).toContainText('2/2 crypto checks passed');
+  await expect(panel.getByText(/signature verifies under the configured directory key/)).toHaveCount(2);
   await expect(verdict).toContainText('no independent evidence that the key is authorized');
 
   await panel.locator('#layer-3').check();
@@ -36,6 +37,8 @@ test('honest lookups distinguish agreement, skipped checks and retained anchors'
   await expect(panel.locator('.chip-warn')).toHaveCount(0);
   const scope = page.locator('section[aria-labelledby="scope-h"]');
   await expect(scope).toContainText('retain their anchors across sessions');
+  await expect(scope).toContainText('Inclusion establishes publication under the selected head');
+  await expect(scope).toContainText('omits checks for head freshness and for higher versions of a binding');
   await expect(scope).toContainText('An absent head or proof leaves the corresponding check unverified');
   const scan = await new AxeBuilder({ page }).include('section[aria-labelledby="ladder-h"]').include('section[aria-labelledby="scope-h"]')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();

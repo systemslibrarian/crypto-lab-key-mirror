@@ -37,7 +37,7 @@ export class DirectoryClient {
         label: 'ed25519 signature over binding',
         ok,
         detail: ok
-          ? `directory signed “${res.binding.user} → ${res.binding.keyHex.slice(0, 16)}…” — authentic, straight from the server`
+          ? `directory signed “${res.binding.user} → ${res.binding.keyHex.slice(0, 16)}…” — signature verifies under the configured directory key`
           : 'signature does not verify under the directory key',
       });
     }
@@ -95,7 +95,7 @@ export class DirectoryClient {
           ok,
           detail: ok
             ? `my old root (size ${this.lastSTH.size}) is provably a prefix of the new tree (size ${res.sth.size}) — nothing I saw was retracted`
-            : 'the new tree is NOT an extension of the tree I already accepted',
+            : 'the supplied proof did not establish an extension of the tree I already accepted',
         });
       }
     }

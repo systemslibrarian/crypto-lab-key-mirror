@@ -76,11 +76,11 @@ export function mountScope(container: HTMLElement): void {
         el(
           'li',
           {},
-          el('span', { className: 'check-label' }, 'Not the CONIKS or KEYTRANS wire format.'),
+          el('span', { className: 'check-label' }, 'A flat binding log with narrower proofs.'),
           el(
             'div',
             { className: 'check-detail' },
-            'Real KEYTRANS uses a VRF-addressed prefix tree (an authenticated map) with a log of its roots; this lab uses a flat RFC 6962 log of bindings plus a stand-alone VRF exhibit so each mechanism is visible on its own. The trust conclusions carry over; the byte formats do not.',
+            'This lesson uses a flat RFC 6962 binding log and a separate VRF exhibit. Inclusion establishes publication under the selected head. The lesson omits checks for head freshness and for higher versions of a binding; the IETF KEYTRANS draft specifies both in its versioned map and history log.',
           ),
         ),
       ),
