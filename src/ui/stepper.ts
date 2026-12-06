@@ -74,6 +74,8 @@ async function buildScenario(which: Scenario): Promise<Prepared> {
 export function mountStepper(container: HTMLElement): void {
   const tableRegion = el('div', { className: 'tracewrap', tabindex: '0', role: 'region', 'aria-label': 'Consistency verification steps' });
   const finalRegion = liveRegion();
+  finalRegion.id = 'consistency-result';
+  finalRegion.tabIndex = -1;
   const statusLine = liveRegion('note');
 
   const nextBtn = el('button', { className: 'btn btn-primary', id: 'stepper-next', type: 'button' }, 'Next hash step') as HTMLButtonElement;
@@ -171,7 +173,7 @@ export function mountStepper(container: HTMLElement): void {
     if (t.valid) {
       verdictSlot.append(
         verdictChip('safe', 'APPEND PROVEN — the new tree contains the old tree unchanged'),
-        el('p', { className: 'note' }, 'Every leaf Alice ever saw is still there, in the same positions. The server extended the log; it retracted nothing.'),
+        el('p', { className: 'note' }, `The ${prepared.oldSize} leaves committed by the old fixture root are the first ${prepared.oldSize} leaves under the new fixture root. This result applies to the two roots supplied.`),
       );
     } else {
       verdictSlot.append(
@@ -220,10 +222,12 @@ export function mountStepper(container: HTMLElement): void {
     rows[shown].classList.add('trace-now');
     shown++;
     if (shown >= rows.length) {
+      const active = document.activeElement;
       renderFinal();
       nextBtn.disabled = true;
       allBtn.disabled = true;
       statusLine.textContent = 'verification complete — compare the reconstructed roots below.';
+      if (active === nextBtn || active === allBtn) finalRegion.focus();
     }
   }
 
@@ -262,7 +266,7 @@ export function mountStepper(container: HTMLElement): void {
         el(
           'p',
           { className: 'note' },
-          'This is RFC 9162 §2.1.4.2 (the RFC 6962 consistency check): seed two running hashes from the proof, fold in each node — left of both, or right of the new tree only, chosen by the bit pattern of the sizes — then require the first to equal the old root and the second the new root. The stepper calls the same code path the unit tests pin against the CT reference vectors; nothing is re-narrated.',
+          'This is RFC 9162 §2.1.4.2 (the RFC 6962 consistency check): seed two running hashes from the proof, fold in each node — left of both, or right of the new tree only, chosen by the bit pattern of the sizes — then require the first to equal the old root and the second the new root. The stepper uses an instrumented implementation. Agreement tests compare it with the ordinary verifier on every honest size pair through 16 leaves. Separate tests check the ordinary verifier against Certificate Transparency reference vectors.',
         ),
       ),
     ),
