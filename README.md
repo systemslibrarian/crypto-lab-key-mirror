@@ -1,6 +1,6 @@
 # Key Mirror
 
-**Key Transparency · append-only authenticated map · IETF KEYTRANS**
+**Key transparency · flat binding log · IETF KEYTRANS comparison**
 
 A key directory that can lie to one user and tell the truth to another, and the append-only Merkle structure plus gossip that makes the lie detectable.
 
@@ -53,7 +53,7 @@ Security model: the **directory server is the adversary**. Clients verify everyt
 - **WhatsApp** ships key transparency built on its auditable key directory (Parakeet lineage).
 - **Signal** offers [automatic key verification](https://signal.org/blog/automatic-key-verification/) (announced 11 August 2026), built on a key transparency log: the app automatically and periodically checks the user's own phone number and username in the log, verifying a connection is initiated from the "View Safety Number" screen, Cloudflare and Trail of Bits serve as independent auditors, and the open-source server was implemented from an earlier draft of the IETF key transparency protocol. The post names no platforms or version numbers.
 - **Apple iMessage** Contact Key Verification has devices automatically cross-check the key directory.
-- **IETF KEYTRANS WG** is standardizing the authenticated-map construction this demo teaches the trust story of.
+- **IETF KEYTRANS** is developing an authenticated map and log of tree heads. As of December 5, 2026, [architecture draft 13](https://datatracker.ietf.org/doc/html/draft-ietf-keytrans-architecture-13#section-2) and [protocol draft 06](https://datatracker.ietf.org/doc/html/draft-ietf-keytrans-protocol-06) are Internet-Drafts and work in progress. Key Mirror illustrates selected trust and verification properties with a flat binding log. The drafts specify a versioned lookup and proof model beyond this classroom example.
 - **Certificate Transparency** (RFC 6962/9162) is the same machinery pointed at X.509 certificates — CT logs certificates for domain names, KT logs public keys for user identities.
 
 **Standards reviewed 15 November 2026:** the Signal references were updated from "Signal's planned KT" to the shipped feature described in Signal's 11 August 2026 post *Introducing Automatic Key Verification*; only what that post states is repeated here.
