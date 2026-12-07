@@ -131,7 +131,7 @@ export function mountMonitor(container: HTMLElement): void {
       el(
         'p',
         { className: 'panel-lede' },
-        'This button illustrates a recurring check by Bob’s device or a delegated monitor. The first audit inspects the victim-facing view directly. The rotation and two-device examples use separate histories and independent local records to show which keys Bob authorized. Real monitors need access to that view and must keep the head and proof alongside independent authorization records.',
+        'Bob’s first audit reads the selected log view directly. The rotation and two-device examples use separate histories and independent records of the keys Bob authorized. A complete monitor also needs evidence that it received every update it was required to check. In KEYTRANS contact monitoring, the label owner checks for unexpected changes, and a client that looked up the label may owe a follow-up check for a recently observed version.',
       ),
       el('div', { className: 'controls' }, auditBtn, rotationBtn, devicesBtn),
       out,

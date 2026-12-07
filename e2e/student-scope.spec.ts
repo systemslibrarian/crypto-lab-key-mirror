@@ -68,6 +68,8 @@ test('an ordinary Key Mirror run verifies both tags and Reset retires evidence',
   const scope = page.locator('section[aria-labelledby="scope-h"]');
   await expect(scope).toContainText('samples 96-bit nonces');
   await expect(scope).toContainText('earlier disclosure in place');
+  await expect(scope).toContainText('auditors authenticate log updates and sign attestations');
+  await expect(scope).toContainText('checks how recent the attestation must be');
 
   const message = 'Library notice';
   const pane = page.locator('section[aria-labelledby="attack-h"]');

@@ -8,6 +8,9 @@ test('authorized rotation recognizes both keys in a separate verified history', 
   const audit = panel.getByRole('button', { name: 'Bob: audit my own key history' });
   const rotation = panel.getByRole('button', { name: 'Audit an authorized rotation' });
 
+  await expect(panel).toContainText('a follow-up check for a recently observed version');
+  await expect(panel).toContainText('A complete monitor also needs evidence that it received every update it was required to check.');
+
   await audit.click();
   await expect(panel.getByRole('listitem')).toHaveCount(1);
   await rotation.press('Enter');

@@ -60,7 +60,9 @@ export function mountScope(container: HTMLElement): void {
           el(
             'div',
             { className: 'check-detail' },
-            '“Gossip” here is two in-page clients comparing signed tree heads. Deployed systems route heads through auditors, other providers, or anonymized channels — the comparison logic is the same, the transport is not built here.',
+            'Two in-page clients compare signed tree heads here. In the ',
+            a('https://datatracker.ietf.org/doc/html/draft-ietf-keytrans-architecture-13#section-4.3', 'KEYTRANS third-party auditing model'),
+            ', auditors authenticate log updates and sign attestations. The client checks how recent the attestation must be under the configured policy.',
           ),
         ),
         el(
