@@ -8,6 +8,7 @@ test('the label proof uses the entered username and leaves empty input unproved'
   const name = panel.getByLabel('Username');
   const derive = panel.getByRole('button', { name: 'Derive private label' });
   const values = panel.locator('.kv dd code');
+  await expect(panel).toContainText('an authorized lookup may reveal how many versions a label has had and roughly when it last changed');
 
   await derive.click();
   const defaultLabel = await values.nth(2).textContent();

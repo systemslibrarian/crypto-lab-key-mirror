@@ -170,6 +170,11 @@ export function mountVrf(container: HTMLElement): void {
         'A public list of usernames exposes membership. KEYTRANS-style systems use a verifiable random function to limit offline guessing against published labels. The directory still sees the username for each query, and query access controls what requesting clients can learn. This exhibit shows the full RFC 9381 output and a 24-bit classroom slot. The proof uses the entered text, including spaces. An empty field produces no proof.',
       ),
       el(
+        'p',
+        { className: 'note' },
+        'In the KEYTRANS architecture, an authorized lookup may reveal how many versions a label has had and roughly when it last changed. This panel models the label mapping. Query policy and proof design govern access to the history.',
+      ),
+      el(
         'div',
         { className: 'controls' },
         el('span', { className: 'ctl' }, el('label', { className: 'ctl-label', for: 'vrf-name' }, 'Username'), nameInput),
