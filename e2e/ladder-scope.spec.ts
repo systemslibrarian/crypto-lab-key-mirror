@@ -8,6 +8,8 @@ test('honest lookups distinguish agreement, skipped checks and retained anchors'
   const run = panel.getByRole('button', { name: 'Run the lookups at this layer' });
   const verdict = panel.locator('.verdict-slot', { hasText: 'Security verdict' });
 
+  await expect(page.locator('.cl-hero-sub')).toContainText('append-only Merkle log');
+  await expect(page.locator('.cl-hero-why-text')).toContainText('depends on which signed history clients can compare');
   await expect(page.locator('#evil-toggle')).not.toBeChecked();
   await run.click();
   await expect(verdict).toContainText('No crypto checks performed');

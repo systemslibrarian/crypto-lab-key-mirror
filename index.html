@@ -142,12 +142,12 @@
       <header class="cl-hero">
         <div class="cl-hero-main">
           <h1 class="cl-hero-title">Key Mirror</h1>
-          <p class="cl-hero-sub">Key Transparency · append-only authenticated map · IETF KEYTRANS</p>
+          <p class="cl-hero-sub">Key transparency · append-only Merkle log · IETF KEYTRANS context</p>
           <p class="cl-hero-desc">Runs a real key directory that lies — it hands Alice a substituted key for Bob while showing Carol the truth — then builds the Merkle log, consistency proofs, and gossip that turn the lie into evidence.</p>
         </div>
         <aside class="cl-hero-why" aria-label="Why it matters">
           <span class="cl-hero-why-label">WHY IT MATTERS</span>
-          <p class="cl-hero-why-text">Every end-to-end-encrypted app fetches your contact's public key from a server you must trust. If that server equivocates, perfect encryption delivers your words straight to an attacker. Key transparency is how deployed messengers make that lie detectable — and provable.</p>
+          <p class="cl-hero-why-text">When a messenger gets a contact’s public key from a directory, it needs evidence that the key belongs to that contact. A dishonest directory can give different keys to different clients. Key transparency adds ways to check those answers. Detecting inconsistent views depends on which signed history clients can compare.</p>
         </aside>
       </header>
       <main id="exhibits"></main>
