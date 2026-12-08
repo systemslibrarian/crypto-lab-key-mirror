@@ -217,6 +217,11 @@ test('exhibit 2 — layers 0-3: every crypto check passes and the lie survives a
     expect(passed).toBe(total);
     // 2 clients x {0, 1, 3, 4} checks enforced at layers 0..3.
     expect(total).toBe([0, 1, 3, 4][layer] * 2);
+    // Only layer 0 enforces nothing; from layer 1 up a 0/0 summary means the checks stopped running.
+    if (layer >= 1) expect(total).toBeGreaterThan(0);
+    await expect(page.locator('.chip-neutral', { hasText: /crypto checks/ })).toContainText(
+      layer === 0 ? 'No crypto checks performed' : `${total}/${total} crypto checks passed`,
+    );
 
     // The omniscient view shows the two keys really differ at every layer.
     const omni = page.locator('.verdict-slot', { hasText: 'omniscient view' });
@@ -248,8 +253,12 @@ test('exhibit 2 — layer 4 gossip proves equivocation from two validly signed h
     'Detection, not prevention — messages Alice already sent were already read',
   );
   // Every client-side check still passed; gossip is what caught it.
+  // Checks must actually run here: 2 clients x (binding sig, head sig, inclusion);
+  // consistency is skipped on first contact. A 0/0 chip would fail this.
   const { passed, total } = await assertChecksSummaryConsistent(page);
+  expect(total).toBe(6);
   expect(passed).toBe(total);
+  await expect(page.locator('.chip-neutral', { hasText: 'crypto checks' })).toContainText('6/6 crypto checks passed');
 });
 
 test('exhibit 2 — honest directory: no equivocation at any layer', async ({ page }) => {
@@ -286,7 +295,9 @@ test('exhibit 2 — an anchored client sees consistency PASS across the fork', a
   await expect(
     page.locator('.verdict-slot', { hasText: 'Alice’s checks' }).locator('.checklist'),
   ).toContainText('✓ Merkle consistency proof');
+  // Both clients are anchored, so all four layer-3 checks run for each: 8, none skipped.
   const { passed, total } = await assertChecksSummaryConsistent(page);
+  expect(total).toBe(8);
   expect(passed).toBe(total);
   await expect(page.locator('.chip-alarm')).toContainText('LIE UNDETECTED at layer 3');
 });
