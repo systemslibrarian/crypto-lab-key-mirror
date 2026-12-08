@@ -54,3 +54,32 @@ test('two authorized active device keys are recognized in the published history'
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   expect(audit.violations).toEqual([]);
 });
+
+test('an unavailable inclusion proof retires the previous successful audit', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('.');
+  const panel = page.getByRole('region', { name: /Monitoring/ });
+  const rotation = panel.getByRole('button', { name: 'Audit an authorized rotation' });
+  const unavailable = panel.getByRole('button', { name: 'Audit with one proof unavailable' });
+  const recognized = panel.getByText('All checked bindings in this view have recognized keys');
+  const rows = panel.getByRole('listitem');
+
+  await rotation.click();
+  await expect(recognized).toBeVisible();
+  await unavailable.press('Enter');
+  await expect(unavailable).toBeFocused();
+  await expect(panel.getByRole('status')).toContainText('AUDIT INCONCLUSIVE');
+  await expect(rows).toHaveCount(2);
+  await expect(rows.nth(0)).toContainText('publication established');
+  await expect(rows.nth(1)).toContainText('publication unverified');
+  await expect(rows.nth(1)).toContainText('inclusion proof unavailable');
+  await expect(panel).not.toContainText('INVESTIGATE');
+  await expect(recognized).toHaveCount(0);
+
+  const scan = await new AxeBuilder({ page }).include('[aria-labelledby="monitor-h"]')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+  await rotation.click();
+  await expect(recognized).toBeVisible();
+  await expect(panel).not.toContainText('AUDIT INCONCLUSIVE');
+});

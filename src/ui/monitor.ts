@@ -16,7 +16,8 @@ export function mountMonitor(container: HTMLElement): void {
   const auditBtn = el('button', { className: 'btn btn-primary', id: 'monitor-run', type: 'button' }, 'Bob: audit my own key history') as HTMLButtonElement;
   const rotationBtn = el('button', { className: 'btn', id: 'monitor-rotation', type: 'button' }, 'Audit an authorized rotation');
   const devicesBtn = el('button', { className: 'btn', id: 'monitor-devices', type: 'button' }, 'Audit two authorized devices');
-  type AuditScenario = 'selected' | 'rotation' | 'devices';
+  const unavailableBtn = el('button', { className: 'btn', type: 'button' }, 'Audit with one proof unavailable');
+  type AuditScenario = 'selected' | 'rotation' | 'devices' | 'unavailable';
   let auditVersion = 0;
 
   async function audit(scenario: AuditScenario): Promise<void> {
@@ -28,9 +29,10 @@ export function mountMonitor(container: HTMLElement): void {
     if (scenario !== 'selected') {
       dir = new KeyDirectory();
       const secondKey = bytesToHex(generateKeyPair().publicKey);
+      const rotated = scenario !== 'devices';
       // This record assigns device status independently of the log.
-      authorization.set(originalKey, scenario === 'rotation' ? 'recognized retired key' : 'recognized active key · primary device');
-      authorization.set(secondKey, scenario === 'rotation' ? 'recognized current key' : 'recognized active key · secondary device');
+      authorization.set(originalKey, rotated ? 'recognized retired key' : 'recognized active key · primary device');
+      authorization.set(secondKey, rotated ? 'recognized current key' : 'recognized active key · secondary device');
       await dir.register('bob', originalKey);
       await dir.register('bob', secondKey);
     }
@@ -50,6 +52,18 @@ export function mountMonitor(container: HTMLElement): void {
     const ul = el('ul', { className: 'checklist' });
     let allIncluded = findings.length > 0;
     for (const f of findings) {
+      if (scenario === 'unavailable' && f.index === 1) {
+        allIncluded = false;
+        ul.append(
+          el(
+            'li',
+            { className: 'check-fail' },
+            el('span', { className: 'check-label' }, `epoch ${f.epoch}: publication unverified`),
+            el('div', { className: 'check-detail' }, `leaf ${f.index} · inclusion proof unavailable`),
+          ),
+        );
+        continue;
+      }
       const leafProof = await dir.inclusionProofFor(view, f.index);
       const included = await verifyInclusion(
         bindingLeaf(bindings[f.index]),
@@ -81,7 +95,7 @@ export function mountMonitor(container: HTMLElement): void {
     const verdictSlot = el('div', { className: 'verdict-slot' }, el('p', { className: 'slot-title' }, 'Security verdict'));
     const unfamiliar = findings.filter((f) => !f.recognized);
     if (!allIncluded) {
-      verdictSlot.append(verdictChip('warn', 'AUDIT INCONCLUSIVE — no verified history or a required proof failed'));
+      verdictSlot.append(verdictChip('warn', 'AUDIT INCONCLUSIVE — required inclusion evidence is incomplete'));
     } else if (unfamiliar.length > 0) {
       verdictSlot.append(
         verdictChip('warn', `INVESTIGATE — ${unfamiliar.length} unrecognized logged key binding(s)`),
@@ -101,7 +115,9 @@ export function mountMonitor(container: HTMLElement): void {
     }
 
     out.append(el('h3', {}, `Bob’s bindings in the selected log view (${findings.length} entr${findings.length === 1 ? 'y' : 'ies'})`));
-    if (scenario === 'rotation') {
+    if (scenario === 'unavailable') {
+      out.append(el('p', { className: 'note' }, 'This simulated lookup provides an authenticated head and the first inclusion proof. The missing second proof leaves that binding’s publication unverified. The available evidence cannot tell Bob why the proof is missing.'));
+    } else if (scenario === 'rotation') {
       out.append(el('p', { className: 'note' }, 'The independent authorization record lists the retired and current key. Both remain part of the history after rotation.'));
     } else if (scenario === 'devices') {
       out.append(el('p', { className: 'note' }, 'The independent authorization record marks both devices active. The log proves each key was published. Their active status comes from the local record.'));
@@ -118,6 +134,7 @@ export function mountMonitor(container: HTMLElement): void {
   auditBtn.addEventListener('click', () => startAudit('selected'));
   rotationBtn.addEventListener('click', () => startAudit('rotation'));
   devicesBtn.addEventListener('click', () => startAudit('devices'));
+  unavailableBtn.addEventListener('click', () => startAudit('unavailable'));
   state.onModeChange.push(() => {
     auditVersion++;
     clear(out);
@@ -133,7 +150,7 @@ export function mountMonitor(container: HTMLElement): void {
         { className: 'panel-lede' },
         'Bob’s first audit reads the selected log view directly. The rotation and two-device examples use separate histories and independent records of the keys Bob authorized. A complete monitor also needs evidence that it received every update it was required to check. In KEYTRANS contact monitoring, the label owner checks for unexpected changes, and a client that looked up the label may owe a follow-up check for a recently observed version.',
       ),
-      el('div', { className: 'controls' }, auditBtn, rotationBtn, devicesBtn),
+      el('div', { className: 'controls' }, auditBtn, rotationBtn, devicesBtn, unavailableBtn),
       out,
     ),
   );
