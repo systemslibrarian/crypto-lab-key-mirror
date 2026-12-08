@@ -181,11 +181,17 @@ for (const malicious of [false, true]) {
 
 /** Reconcile the ladder's "N/M crypto checks passed" chip against the checklist it rendered. */
 async function assertChecksSummaryConsistent(page: Page): Promise<{ passed: number; total: number }> {
-  const chipText = await page.locator('.chip-neutral', { hasText: 'crypto checks passed' }).innerText();
-  const m = chipText.match(/(\d+)\/(\d+) crypto checks passed/);
-  expect(m, `unexpected summary chip: ${chipText}`).not.toBeNull();
-  const passed = Number(m![1]);
-  const total = Number(m![2]);
+  // Since 300bee4 a layer that enforces nothing says "No crypto checks performed"
+  // instead of "0/0 crypto checks passed"; both are reconciled with the checklist.
+  const chipText = await page.locator('.chip-neutral', { hasText: /crypto checks (passed|performed)/ }).innerText();
+  let passed = 0;
+  let total = 0;
+  if (!chipText.includes('No crypto checks performed')) {
+    const m = chipText.match(/(\d+)\/(\d+) crypto checks passed/);
+    expect(m, `unexpected summary chip: ${chipText}`).not.toBeNull();
+    passed = Number(m![1]);
+    total = Number(m![2]);
+  }
 
   const labels = await page.locator('.checklist .check-label').allInnerTexts();
   const real = labels.filter((t) => t.startsWith('✓') || t.startsWith('✗'));
@@ -315,7 +321,7 @@ test('exhibit 3 — forked history fails closed, and says which root did not mat
   await expect(page.locator('.trace-table tbody tr')).toHaveCount(nodes);
 
   await expect(page.getByText('CONSISTENCY PROOF REJECTED — extension not established')).toBeVisible();
-  await expect(page.locator('.chip-neutral', { hasText: 'MISMATCH — this proof does not contain Alice’s history' })).toBeVisible();
+  await expect(page.locator('.chip-neutral', { hasText: 'MISMATCH — this proof did not reconstruct the old root' })).toBeVisible();
   // The stated reason is the real failReason from the verifier.
   await expect(page.locator('.note', { hasText: 'The verifier fails closed' })).toContainText(
     'reconstructed old root does not match the root the client already holds',
