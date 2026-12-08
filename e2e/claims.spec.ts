@@ -461,3 +461,78 @@ test('exhibit 5 — malicious log: the planted key is found, with its inclusion 
   );
   await expect(panel).toContainText('Check authorized devices and rotation history');
 });
+
+/* ------------------------------------------------------------------ *
+ * 8 December 2026 — KEYTRANS status note (README only)
+ * ------------------------------------------------------------------ *
+ * Expected strings come from Datatracker, observed 2026-12-08:
+ * draft-ietf-keytrans-architecture rev 13, Active Internet-Draft, intended
+ * level Informational, IESG approved 2026-12-04, IESG state "RFC Ed Queue",
+ * RFC Editor "blocked: Author Input Required"; draft-ietf-keytrans-protocol
+ * rev 06, Active.
+ */
+import { readFileSync as readKtFile } from 'node:fs';
+import { createHash as ktHash } from 'node:crypto';
+import { dirname as ktDirname, join as ktJoin } from 'node:path';
+import { fileURLToPath as ktUrl } from 'node:url';
+
+const KT_DIR = ktDirname(ktUrl(import.meta.url));
+const KT_ARCH = 'https://datatracker.ietf.org/doc/draft-ietf-keytrans-architecture/';
+const KT_LABEL = 'approved Internet-Draft (Informational)';
+const ktNorm = (s: string) =>
+  s.replace(/\s+/g, ' ').trim()
+    .replace(/\b[0-9A-Fa-f]{8,}\b/g, '<hex>')
+    .replace(/(?:\b[0-9A-F]{2}\b ){7}\b[0-9A-F]{2}\b/g, '<fingerprint>')
+    .replace(/\b[0-9a-f]{6,}…/g, '<hex…>')
+    .replace(/\b\d{8,}\b/g, '<num>')
+    .replace(/\b6[34]-bit\b/g, '<6x>-bit');
+
+test.describe('KEYTRANS status note (README, December 2026)', () => {
+  const readme = () => readKtFile(ktJoin(KT_DIR, '..', 'README.md'), 'utf8');
+  const bullet = () => readme().split('\n').find((l) => l.startsWith('- **IETF KEYTRANS**'))!;
+  const note = () => readme().split('\n').find((l) => l.startsWith('**Standards reviewed 8 December 2026**'))!;
+
+  test('(a) source ID and official Datatracker link', () => {
+    expect(bullet()).toContain('draft-ietf-keytrans-architecture-13');
+    expect(bullet()).toContain(`](${KT_ARCH})`);
+    expect(note()).toContain('draft-ietf-keytrans-architecture-13');
+    expect(readme()).not.toMatch(/opencryptology\.org|utm_/);
+  });
+
+  test('(b) date observed and classification label', () => {
+    expect(bullet()).toContain(KT_LABEL);
+    expect(note()).toContain(KT_LABEL);
+    expect(bullet()).toContain('Datatracker state observed 8 December 2026');
+    expect(bullet()).toContain('December 4, 2026');
+    expect(bullet()).toContain('RFC Ed Queue');
+  });
+
+  test('(c) scope caveats: not a published RFC, architecture only, no wire-format conformance', () => {
+    const b = bullet();
+    expect(b).toContain('not a published RFC');
+    expect(b).toContain('architecture only');
+    expect(b).toContain('the wire protocol is a separate document');
+    expect(b).not.toMatch(/\bRFC \d{4,5}\b/);
+    expect(note()).toContain('does not claim conformance');
+    // The pre-existing disclaimer is kept.
+    expect(readme()).toContain('**Do NOT use it** as a key-transparency implementation, as a KEYTRANS wire-format reference');
+  });
+
+  test('(d) no break/insecure wording next to a standardized primitive', () => {
+    const t = `${bullet()} ${note()}`;
+    for (const m of t.matchAll(/\b(broken|break|breaks|insecure)\b/gi)) {
+      expect(/(ML-KEM|ML-DSA|AES|X25519|Ed25519|P-256|SHA-256)/.test(t.slice(Math.max(0, m.index! - 80), m.index! + 80))).toBe(false);
+    }
+  });
+
+  test('(e) lab outputs are unchanged', async ({ page }) => {
+    const baseline = JSON.parse(readKtFile(ktJoin(KT_DIR, 'claims-baseline.json'), 'utf8'));
+    await page.goto('./');
+    await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(800);
+    const visible = ktNorm(String(await page.evaluate(`document.body.innerText`)));
+    const all = ktNorm(String(await page.evaluate(`document.body.textContent`)));
+    expect(ktHash('sha256').update(visible).digest('hex')).toBe(baseline.sha256);
+    expect(all.length).toBe(baseline.textContentLength);
+  });
+});
