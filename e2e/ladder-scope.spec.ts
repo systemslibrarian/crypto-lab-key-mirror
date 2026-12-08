@@ -53,3 +53,37 @@ test('honest lookups distinguish agreement, skipped checks and retained anchors'
   await expect(panel).toContainText('Alice: nothing yet');
   await expect(verdict).toHaveCount(0);
 });
+
+test('an incomplete honest lookup clears the old verdict and keeps the trusted anchor', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('./');
+  const panel = page.locator('section[aria-labelledby="ladder-h"]');
+  const run = panel.getByRole('button', { name: 'Run the lookups at this layer' });
+  const anchors = panel.getByRole('status').filter({ hasText: 'Anchored tree heads' });
+  await panel.locator('#layer-3').check();
+  await run.press('Enter');
+  await expect(panel).toContainText('2 consistency checks skipped on first contact');
+  await expect(anchors).toContainText('Alice: size');
+  const before = await anchors.textContent();
+  await page.evaluate(() => {
+    const digest = crypto.subtle.digest.bind(crypto.subtle);
+    crypto.subtle.digest = async () => {
+      crypto.subtle.digest = digest;
+      throw new DOMException('Classroom check unavailable', 'OperationError');
+    };
+  });
+  await run.press('Enter');
+  const failure = panel.getByRole('status').filter({ hasText: 'LOOKUPS INCONCLUSIVE' });
+  await expect(failure).toContainText('This run did not complete verification of both replies');
+  await expect(panel.getByText('Both replies contain the same key in this run')).toHaveCount(0);
+  await expect(anchors).toHaveText(before!);
+  await expect(run).toBeFocused();
+  const scan = await new AxeBuilder({ page }).include('section[aria-labelledby="ladder-h"]')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+  await run.press('Enter');
+  await expect(failure).toHaveCount(0);
+  await expect(panel).toContainText('8/8 crypto checks passed');
+  expect(errors).toEqual([]);
+});

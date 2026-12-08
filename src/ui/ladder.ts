@@ -88,15 +88,17 @@ export function mountLadder(container: HTMLElement): void {
   async function run(): Promise<void> {
     retireResults();
     const runRevision = resultsRevision;
+    results.textContent = 'Checking the two directory replies…';
     const layer = chosenLayer();
     const malicious = state.dir.isMalicious;
 
     // Pass each client's anchored size so the server must produce a real
     // consistency proof from the head that client already holds (layer 3).
     const anchoredBefore = alice.lastSTH !== null;
-    const resA = (await state.dir.lookup('bob', 'shadow', alice.lastSTH?.size ?? null))!;
-    const resC = (await state.dir.lookup('bob', 'main', carol.lastSTH?.size ?? null))!;
+    const resA = await state.dir.lookup('bob', 'shadow', alice.lastSTH?.size ?? null);
+    const resC = await state.dir.lookup('bob', 'main', carol.lastSTH?.size ?? null);
     if (runRevision !== resultsRevision) return;
+    if (!resA || !resC) throw new Error('A directory reply was unavailable');
 
     // Publish the new anchors with the result for this selection.
     const checkedAlice = new DirectoryClient(alice.name, state.dir.signingPk);
@@ -109,6 +111,7 @@ export function mountLadder(container: HTMLElement): void {
     alice = checkedAlice;
     carol = checkedCarol;
     anchorState();
+    clear(results);
 
     const row1 = el('div', { className: 'verdict-row' });
     row1.append(checksList('Alice’s checks (client-side, real crypto)', checksA));
@@ -215,7 +218,15 @@ export function mountLadder(container: HTMLElement): void {
     results.append(el('div', { className: 'verdict-row' }, verdictSlot));
   }
 
-  runBtn.addEventListener('click', () => void run());
+  runBtn.addEventListener('click', () => {
+    const revision = resultsRevision + 1;
+    void run().catch(() => {
+      if (revision !== resultsRevision) return;
+      results.replaceChildren(
+        verdictChip('warn', 'LOOKUPS INCONCLUSIVE — This run did not complete verification of both replies. Try running the lookups again.'),
+      );
+    });
+  });
   forgetBtn.addEventListener('click', () => {
     alice = new DirectoryClient('alice', state.dir.signingPk);
     carol = new DirectoryClient('carol', state.dir.signingPk);
