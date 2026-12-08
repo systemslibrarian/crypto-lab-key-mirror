@@ -148,7 +148,14 @@ export function mountMonitor(container: HTMLElement): void {
       el(
         'p',
         { className: 'panel-lede' },
-        'Bob’s first audit reads the selected log view directly. The rotation and two-device examples use separate histories and independent records of the keys Bob authorized. A complete monitor also needs evidence that it received every update it was required to check. In KEYTRANS contact monitoring, the label owner checks for unexpected changes, and a client that looked up the label may owe a follow-up check for a recently observed version.',
+        'Each button runs one classroom audit. Bob’s first audit reads the selected log view directly. The rotation and two-device examples use separate histories and independent records of the keys Bob authorized. A complete monitor also needs evidence that it received every update it was required to check.',
+      ),
+      el(
+        'p',
+        { className: 'note' },
+        'In ',
+        el('a', { href: 'https://datatracker.ietf.org/doc/html/draft-ietf-keytrans-architecture-13#section-4.1' }, 'KEYTRANS contact monitoring'),
+        ', the label owner’s client checks regularly in the background for unexpected changes. A client that receives a recently added version checks back later to confirm that the version stayed visible long enough for its owner to check.',
       ),
       el('div', { className: 'controls' }, auditBtn, rotationBtn, devicesBtn, unavailableBtn),
       out,
