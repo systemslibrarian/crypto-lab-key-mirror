@@ -133,15 +133,20 @@ export function mountVrf(container: HTMLElement): void {
           { className: 'verdict-slot' },
           el('p', { className: 'slot-title' }, 'You flipped bit 0 of byte 40 (inside c)'),
           resultChip('ECVRF_verify on the tampered proof', ver.valid),
-          verdictChip('safe', 'REJECTED — the modified proof failed verification'),
+          ver.valid
+            ? verdictChip('alarm', 'UNEXPECTED ACCEPTANCE — the modified proof passed verification')
+            : verdictChip('safe', 'REJECTED — the modified proof failed verification'),
           el(
             'p',
             { className: 'note' },
-            'Verification rejected this modified proof. VRF uniqueness concerns the full output for a fixed public key and username.',
+            ver.valid
+              ? 'The expected rejection was not observed. The result needs investigation.'
+              : 'Verification rejected this modified proof. VRF uniqueness concerns the full output for a fixed public key and username.',
           ),
         ),
       ),
     );
+    if (document.activeElement === tamperBtn) deriveBtn.focus();
     tamperBtn.disabled = true;
   }
 
@@ -173,6 +178,13 @@ export function mountVrf(container: HTMLElement): void {
         'p',
         { className: 'note' },
         'In the KEYTRANS architecture, an authorized lookup may reveal how many versions a label has had and roughly when it last changed. This panel models the label mapping. Query policy and proof design govern access to the history.',
+      ),
+      el(
+        'p',
+        { className: 'note' },
+        'Keep the proof separate from the public labels. A disclosed proof and its public verification key can expose a guessable username to offline checking. See ',
+        el('a', { href: 'https://www.rfc-editor.org/rfc/rfc9381.html#section-7.6' }, 'RFC 9381 §7.6'),
+        '.',
       ),
       el(
         'div',

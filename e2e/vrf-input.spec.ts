@@ -9,6 +9,8 @@ test('the label proof uses the entered username and leaves empty input unproved'
   const derive = panel.getByRole('button', { name: 'Derive private label' });
   const values = panel.locator('.kv dd code');
   await expect(panel).toContainText('an authorized lookup may reveal how many versions a label has had and roughly when it last changed');
+  await expect(panel).toContainText('A disclosed proof and its public verification key can expose a guessable username');
+  await expect(panel.getByRole('link', { name: 'RFC 9381 §7.6' })).toHaveAttribute('href', 'https://www.rfc-editor.org/rfc/rfc9381.html#section-7.6');
 
   await derive.click();
   const defaultLabel = await values.nth(2).textContent();
@@ -32,5 +34,23 @@ test('the label proof uses the entered username and leaves empty input unproved'
     .include('section[aria-labelledby="vrf-h"]')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     .analyze();
+  expect(violations).toEqual([]);
+});
+
+test('the rejected proof result leaves keyboard focus in the exhibit', async ({ page }) => {
+  await page.goto('.');
+  const panel = page.locator('section[aria-labelledby="vrf-h"]');
+  const derive = panel.getByRole('button', { name: 'Derive private label' });
+  const tamper = panel.getByRole('button', { name: 'Flip a byte in the proof' });
+  await derive.press('Enter');
+  await tamper.press('Enter');
+  await expect(panel.getByText('REJECTED — the modified proof failed verification')).toBeVisible();
+  await expect(tamper).toBeDisabled();
+  await expect(derive).toBeFocused();
+  await derive.press('Enter');
+  await expect(tamper).toBeEnabled();
+  await expect(panel.getByText('REJECTED — the modified proof failed verification')).toHaveCount(0);
+  const { violations } = await new AxeBuilder({ page }).include('section[aria-labelledby="vrf-h"]')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(violations).toEqual([]);
 });
