@@ -171,7 +171,8 @@ body {
   cursor: pointer;
 }
 .btn:hover { border-color: var(--accent-text); }
-.btn:disabled { cursor: not-allowed; color: var(--text-dim); }
+.btn:disabled,
+.btn[aria-disabled="true"] { cursor: not-allowed; color: var(--text-dim); }
 .btn-primary {
   background-color: var(--accent);
   border-color: var(--accent);

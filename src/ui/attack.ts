@@ -265,7 +265,7 @@ export function mountAttack(container: HTMLElement): void {
             state.alice.keys.secretKey,
             state.alice.keys.publicKey,
             hexToBytes(aliceKeyForBob),
-            msgInput.value || '(empty message)',
+            msgInput.value,
           );
           const flipped = maybeTamper(aliceMsg);
           log('alice', 'sealed and sent', `ciphertext ${short(bytesToHex(aliceMsg.ciphertext), 24)}`);
@@ -477,7 +477,7 @@ export function mountAttack(container: HTMLElement): void {
     });
   }
 
-  async function reset(): Promise<void> {
+  function resetSequence(): void {
     steps = buildSteps();
     stepIdx = 0;
     openAttempts = [];
@@ -485,18 +485,47 @@ export function mountAttack(container: HTMLElement): void {
     for (const l of Object.values(actorLogs)) clear(l);
     clear(verdictRegion);
     renderStepList();
-    await renderLedgers();
     renderFlow(0);
-    stepBtn.disabled = false;
-    runAllBtn.disabled = false;
     statusLine.textContent = state.dir.isMalicious
       ? 'Directory is MALICIOUS: it now keeps two ledgers. Step through the lookup.'
       : 'Directory is honest. Step through the lookup.';
   }
 
-  async function nextStep(): Promise<void> {
-    if (busy || stepIdx >= steps.length) return;
+  function updateControls(): void {
+    const canAdvance = !busy && stepIdx < steps.length;
+    stepBtn.setAttribute('aria-disabled', String(!canAdvance));
+    runAllBtn.setAttribute('aria-disabled', String(!canAdvance));
+    resetBtn.setAttribute('aria-disabled', String(busy));
+    evilBox.disabled = busy;
+    tamperBox.disabled = busy;
+    msgInput.readOnly = busy;
+  }
+
+  async function reset(): Promise<void> {
+    resetSequence();
+    await renderLedgers();
+  }
+
+  async function withControlsLocked(action: () => Promise<void>): Promise<void> {
+    if (busy) return;
     busy = true;
+    updateControls();
+    try {
+      await action();
+    } catch {
+      evilBox.checked = state.dir.isMalicious;
+      resetSequence();
+      steps = [];
+      clear(stepsList);
+      statusLine.textContent = 'Sequence incomplete — Reset to try again.';
+    } finally {
+      busy = false;
+      updateControls();
+    }
+  }
+
+  async function nextStep(): Promise<void> {
+    if (stepIdx >= steps.length) return;
     const li = stepsList.querySelector<HTMLElement>(`[data-step="${stepIdx}"]`)!;
     li.classList.remove('step-pending');
     li.classList.add('step-active');
@@ -507,26 +536,26 @@ export function mountAttack(container: HTMLElement): void {
     stepIdx++;
     renderFlow(stepIdx);
     if (stepIdx >= steps.length) {
-      stepBtn.disabled = true;
-      runAllBtn.disabled = true;
       statusLine.textContent = 'Sequence complete.';
     }
-    busy = false;
   }
 
   async function runAll(): Promise<void> {
     while (stepIdx < steps.length) await nextStep();
   }
 
-  stepBtn.addEventListener('click', () => void nextStep());
-  runAllBtn.addEventListener('click', () => void runAll());
-  resetBtn.addEventListener('click', () => void reset());
-  evilBox.addEventListener('change', () => void setMalicious(evilBox.checked));
-  tamperBox.addEventListener('change', () => void reset());
-
-  state.onModeChange.push(() => {
-    evilBox.checked = state.dir.isMalicious;
-    void reset();
+  stepBtn.addEventListener('click', () => void withControlsLocked(nextStep));
+  runAllBtn.addEventListener('click', () => void withControlsLocked(runAll));
+  resetBtn.addEventListener('click', () => void withControlsLocked(reset));
+  evilBox.addEventListener('change', () => void withControlsLocked(async () => {
+    await setMalicious(evilBox.checked);
+    await reset();
+  }));
+  tamperBox.addEventListener('change', () => void withControlsLocked(reset));
+  msgInput.addEventListener('input', () => {
+    if (busy || stepIdx === 0) return;
+    resetSequence();
+    updateControls();
   });
 
   container.append(
@@ -595,5 +624,5 @@ export function mountAttack(container: HTMLElement): void {
     ),
   );
 
-  void reset();
+  void withControlsLocked(reset);
 }

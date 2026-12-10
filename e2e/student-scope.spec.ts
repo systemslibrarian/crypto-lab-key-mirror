@@ -88,3 +88,52 @@ test('an ordinary Key Mirror run verifies both tags and Reset retires evidence',
     .analyze();
   expect(report.violations.map(issue => issue.id)).toEqual([]);
 });
+
+test('the honest sequence ignores overlapping run commands and clears evidence on edit', async ({ page }) => {
+  await page.goto('./');
+  const panel = page.getByRole('region', { name: /The lie/ });
+  const step = panel.getByRole('button', { name: 'Next step' });
+  const all = panel.getByRole('button', { name: 'Run all steps' });
+  const reset = panel.getByRole('button', { name: 'Reset' });
+  const message = panel.getByRole('textbox', { name: 'Message Alice sends' });
+  const result = panel.locator('.verdict-row');
+  await message.fill('Library notice');
+  await step.press('Enter');
+  await expect(panel.locator('.steps li').first()).toContainText('genuine key');
+
+  await page.evaluate(() => {
+    const encrypt = crypto.subtle.encrypt.bind(crypto.subtle);
+    const gate = new Promise<void>(resolve => {
+      document.addEventListener('release-classroom-encryption', () => resolve(), { once: true });
+    });
+    crypto.subtle.encrypt = async (...args) => {
+      document.documentElement.dataset.encryptWaiting = 'yes';
+      await gate;
+      return encrypt(...args);
+    };
+  });
+  await step.press('Enter');
+  await expect(page.locator('html')).toHaveAttribute('data-encrypt-waiting', 'yes');
+  await expect(step).toBeFocused();
+  await expect(all).toBeDisabled();
+  await expect(reset).toBeDisabled();
+  await all.evaluate(button => (button as HTMLButtonElement).click());
+  await expect(result).toBeEmpty();
+  await page.evaluate(() => document.dispatchEvent(new Event('release-classroom-encryption')));
+  await expect(step).toBeEnabled();
+  await all.press('Enter');
+  await expect(result).toContainText('All 2 AES-GCM tags verified');
+  await expect(result).toContainText('CONSISTENT');
+  await expect(panel.getByText('received: “Library notice”')).toBeVisible();
+
+  await message.fill('');
+  await expect(result).toBeEmpty();
+  await expect(panel.getByText('received: “Library notice”')).toHaveCount(0);
+  await all.press('Enter');
+  await expect(result).toContainText('All 2 AES-GCM tags verified');
+  await expect(panel.getByRole('list', { name: 'Bob’s view' }).getByRole('listitem').first())
+    .toContainText('received: “”');
+  const scan = await new AxeBuilder({ page }).include('section[aria-labelledby="attack-h"]')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
