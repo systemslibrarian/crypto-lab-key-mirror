@@ -137,3 +137,16 @@ test('the honest sequence ignores overlapping run commands and clears evidence o
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
 });
+
+test('the honest transcript preserves a leading literal U+FEFF in the message', async ({ page }) => {
+  await page.goto('./');
+  const panel = page.locator('section[aria-labelledby="attack-h"]');
+  const message = '\uFEFFLibrary notice 漢';
+  await expect(panel.locator('#evil-toggle')).not.toBeChecked();
+  await expect(panel.locator('#tamper-toggle')).not.toBeChecked();
+  await panel.locator('#attack-msg').fill(message);
+  await panel.locator('#attack-run').press('Enter');
+  await expect(panel).toContainText('All 2 AES-GCM tags verified');
+  const received = panel.getByRole('list', { name: 'Bob’s view' }).getByRole('listitem').first();
+  expect(await received.textContent()).toContain(`received: “${message}”`);
+});

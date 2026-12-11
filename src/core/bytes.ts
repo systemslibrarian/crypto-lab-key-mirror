@@ -22,7 +22,8 @@ export function utf8ToBytes(s: string): Uint8Array {
 }
 
 export function bytesToUtf8(b: Uint8Array): string {
-  return new TextDecoder().decode(b);
+  // A leading U+FEFF belongs to the authored message.
+  return new TextDecoder('utf-8', { ignoreBOM: true }).decode(b);
 }
 
 export function concatBytes(...arrays: Uint8Array[]): Uint8Array {
