@@ -60,6 +60,8 @@ Security model: the **directory server is the adversary**. Clients check signatu
 
 **Standards reviewed 8 December 2026** *(approved Internet-Draft (Informational))*: the KEYTRANS bullet above now gives the Datatracker state observed on that date for draft-ietf-keytrans-architecture-13 instead of the earlier "as of December 6" wording. Approval is not publication: until the RFC Editor publishes it, the architecture remains an Internet-Draft, and the protocol draft is still in progress. Key Mirror is not a KEYTRANS wire-format reference and does not claim conformance to either draft.
 
+**Standards rechecked 11 December 2026.** The [Datatracker](https://datatracker.ietf.org/doc/draft-ietf-keytrans-architecture/) still lists architecture draft -13 in the RFC Editor queue and now reports that it is awaiting reference checking and formatting. The [wire protocol](https://datatracker.ietf.org/doc/draft-ietf-keytrans-protocol/) remains an active Internet-Draft at revision -06.
+
 **Standards reviewed 15 November 2026:** the Signal references were updated from "Signal's planned KT" to the shipped feature described in Signal's 11 August 2026 post *Introducing Automatic Key Verification*; only what that post states is repeated here.
 
 ## How to Run Locally
