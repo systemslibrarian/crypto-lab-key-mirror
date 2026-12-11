@@ -9,6 +9,8 @@ test('authorized rotation recognizes both keys in a separate verified history', 
   const rotation = panel.getByRole('button', { name: 'Audit an authorized rotation' });
 
   await expect(panel).toContainText('Each button runs one classroom audit.');
+  await expect(panel).toContainText('the lesson supplies the log view served to Alice directly');
+  await expect(panel).toContainText('Clients with different views need a separate way to compare evidence');
   await expect(panel).toContainText('checks regularly in the background for unexpected changes');
   await expect(panel).toContainText('checks back later to confirm that the version stayed visible long enough for its owner to check');
   await expect(panel.getByRole('link', { name: 'KEYTRANS contact monitoring' })).toHaveAttribute('href', /#section-4\.1$/);

@@ -108,9 +108,7 @@ export function mountMonitor(container: HTMLElement): void {
     } else {
       verdictSlot.append(
         verdictChip('safe', 'All checked bindings in this view have recognized keys'),
-        dir.isMalicious
-          ? el('p', { className: 'note' }, 'The attack is on but the planted key sits in the view served to Alice — run Exhibit 1 first, then audit again.')
-          : el('p', { className: 'note' }, 'The check covers Bob’s entries in the view inspected by the exercise.'),
+        el('p', { className: 'note' }, 'The check covers Bob’s entries in the view supplied to this exercise.'),
       );
     }
 
@@ -148,7 +146,7 @@ export function mountMonitor(container: HTMLElement): void {
       el(
         'p',
         { className: 'panel-lede' },
-        'Each button runs one classroom audit. Bob’s first audit reads the selected log view directly. The rotation and two-device examples use separate histories and independent records of the keys Bob authorized. A complete monitor also needs evidence that it received every update it was required to check.',
+        'Each button runs one classroom audit. For Bob’s first audit, the lesson supplies the log view served to Alice directly when the directory shows different views. Clients with different views need a separate way to compare evidence. The rotation and two-device examples use separate histories and independent records of the keys Bob authorized. A complete monitor also needs evidence that it received every update it was required to check.',
       ),
       el(
         'p',
