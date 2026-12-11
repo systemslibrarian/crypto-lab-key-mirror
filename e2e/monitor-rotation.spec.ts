@@ -20,7 +20,12 @@ test('authorized rotation recognizes both keys in a separate verified history', 
   await expect(panel.getByRole('listitem')).toHaveCount(1);
   await rotation.press('Enter');
   await expect(rotation).toBeFocused();
+  const notice = panel.getByRole('heading', { name: 'Example key-change notice: Bob’s key changed' });
+  await expect(notice).toBeVisible();
+  await expect(panel).toContainText('check the new binding against his device and rotation records');
+  await expect(panel).toContainText('investigate before relying on the new key');
   await expect(panel).toContainText('The independent authorization record lists the retired and current key');
+  await expect(panel).toContainText('The inclusion proofs show what was published. Authorization comes from the separate record.');
   await expect(panel.getByRole('listitem')).toHaveCount(2);
   await expect(panel.getByRole('listitem').nth(0)).toContainText('recognized retired key');
   await expect(panel.getByRole('listitem').nth(1)).toContainText('recognized current key');
@@ -35,6 +40,7 @@ test('authorized rotation recognizes both keys in a separate verified history', 
   await audit.click();
   await expect(panel.getByRole('listitem')).toHaveCount(1);
   await expect(panel).not.toContainText('recognized retired key');
+  await expect(notice).toHaveCount(0);
 });
 
 
@@ -74,6 +80,7 @@ test('an unavailable inclusion proof retires the previous successful audit', asy
   await unavailable.press('Enter');
   await expect(unavailable).toBeFocused();
   await expect(panel.getByRole('status')).toContainText('AUDIT INCONCLUSIVE');
+  await expect(panel.getByRole('heading', { name: /Example key-change notice/ })).toHaveCount(0);
   await expect(rows).toHaveCount(2);
   await expect(rows.nth(0)).toContainText('publication established');
   await expect(rows.nth(1)).toContainText('publication unverified');

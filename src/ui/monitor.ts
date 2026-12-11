@@ -116,7 +116,11 @@ export function mountMonitor(container: HTMLElement): void {
     if (scenario === 'unavailable') {
       out.append(el('p', { className: 'note' }, 'This simulated lookup provides an authenticated head and the first inclusion proof. The missing second proof leaves that binding’s publication unverified. The available evidence cannot tell Bob why the proof is missing.'));
     } else if (scenario === 'rotation') {
-      out.append(el('p', { className: 'note' }, 'The independent authorization record lists the retired and current key. Both remain part of the history after rotation.'));
+      out.append(
+        el('h4', {}, 'Example key-change notice: Bob’s key changed'),
+        el('p', { className: 'note' }, 'A key-change notice prompts Bob to check the new binding against his device and rotation records. If he cannot account for the change, he should investigate before relying on the new key.'),
+        el('p', { className: 'note' }, 'The independent authorization record lists the retired and current key. Both remain part of the history after rotation. The inclusion proofs show what was published. Authorization comes from the separate record.'),
+      );
     } else if (scenario === 'devices') {
       out.append(el('p', { className: 'note' }, 'The independent authorization record marks both devices active. The log proves each key was published. Their active status comes from the local record.'));
     }
