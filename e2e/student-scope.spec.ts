@@ -48,6 +48,16 @@ test('the honest consistency stepper preserves focus and scopes its verdict', as
   await page.goto('./');
   const panel = page.locator('section[aria-labelledby="stepper-h"]');
   const run = panel.getByRole('button', { name: 'Run all steps' });
+  const next = panel.getByRole('button', { name: 'Next hash step' });
+  const rows = panel.locator('.trace-table tbody tr:visible');
+  await expect(next).toBeEnabled();
+  await expect(rows).toHaveCount(0);
+  await expect(panel.locator('#consistency-result')).toBeEmpty();
+  await next.press('Enter');
+  await expect(next).toBeFocused();
+  await expect(rows).toHaveCount(1);
+  await expect(panel.getByText(/Step 1 of \d+ revealed/)).toBeVisible();
+  await expect(panel.locator('#consistency-result')).toBeEmpty();
   await run.press('Enter');
   const result = panel.locator('#consistency-result');
   await expect(result).toBeFocused();

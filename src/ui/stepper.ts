@@ -97,8 +97,8 @@ export function mountStepper(container: HTMLElement): void {
     prepared.trace.steps.forEach((s, i) => {
       const tr = el(
         'tr',
-        { className: 'trace-future', 'data-row': String(i) },
-        el('td', {}, String(i)),
+        { hidden: true, 'data-row': String(i) },
+        el('th', { scope: 'row' }, String(i + 1)),
         el('td', {}, s.description),
         el('td', {}, el('code', {}, s.node ? short(bytesToHex(s.node), 16) : '—')),
         el('td', {}, el('code', {}, short(bytesToHex(s.fr), 16))),
@@ -117,11 +117,11 @@ export function mountStepper(container: HTMLElement): void {
           el(
             'tr',
             {},
-            el('th', {}, 'step'),
-            el('th', {}, 'operation (real SHA-256, H(0x01‖left‖right))'),
-            el('th', {}, 'proof node'),
-            el('th', {}, 'fr — rebuilt OLD root'),
-            el('th', {}, 'sr — rebuilt NEW root'),
+            el('th', { scope: 'col' }, 'step'),
+            el('th', { scope: 'col' }, 'operation (real SHA-256, H(0x01‖left‖right))'),
+            el('th', { scope: 'col' }, 'proof node'),
+            el('th', { scope: 'col' }, 'fr — rebuilt OLD root'),
+            el('th', { scope: 'col' }, 'sr — rebuilt NEW root'),
           ),
         ),
         tbody,
@@ -218,7 +218,7 @@ export function mountStepper(container: HTMLElement): void {
   function next(): void {
     if (!prepared || shown >= rows.length) return;
     rows.forEach((r) => r.classList.remove('trace-now'));
-    rows[shown].classList.remove('trace-future');
+    rows[shown].hidden = false;
     rows[shown].classList.add('trace-now');
     shown++;
     if (shown >= rows.length) {
@@ -228,6 +228,8 @@ export function mountStepper(container: HTMLElement): void {
       allBtn.disabled = true;
       statusLine.textContent = 'verification complete — compare the reconstructed roots below.';
       if (active === nextBtn || active === allBtn) finalRegion.focus();
+    } else {
+      statusLine.textContent = `Step ${shown} of ${rows.length} revealed. ${prepared.trace.steps[shown - 1].description}`;
     }
   }
 
@@ -246,7 +248,7 @@ export function mountStepper(container: HTMLElement): void {
       el(
         'p',
         { className: 'panel-lede' },
-        'A consistency proof lets a client check that a new root extends an old root it trusts. This stepper compares fixture roots and does not check head signatures. It rebuilds both roots and compares them byte-for-byte.',
+        'A consistency proof lets a client check that a new root extends an old root it trusts. This stepper compares fixture roots and does not check head signatures. Use Next hash step to reveal one row at a time before the final byte-for-byte comparison.',
       ),
       el(
         'fieldset',

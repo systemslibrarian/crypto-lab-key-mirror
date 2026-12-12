@@ -471,7 +471,6 @@ fieldset.layers legend { font-size: 0.78rem; font-weight: 600; color: var(--text
   overflow-wrap: anywhere;
 }
 .trace-table thead th { background-color: var(--surface-2); }
-.trace-table tr.trace-future { color: var(--text-dim); }
 .trace-table tr.trace-now { outline: 2px solid var(--accent-text); outline-offset: -2px; }
 .trace-table code { font-size: 0.78rem; }
 
