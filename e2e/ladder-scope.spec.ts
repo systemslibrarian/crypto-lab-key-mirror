@@ -35,6 +35,7 @@ test('honest lookups distinguish agreement, skipped checks and retained anchors'
   await run.click();
   await expect(verdict).toContainText('Roots match for this pair of authenticated heads');
   await expect(verdict).toContainText('these two views at the displayed epoch and size');
+  await expect(verdict).toContainText('Parakeet uses a witness certificate for the latest update');
   await expect(verdict).toContainText('unprotected backups');
   await expect(panel.locator('.chip-warn')).toHaveCount(0);
   const scope = page.locator('section[aria-labelledby="scope-h"]');
@@ -42,6 +43,7 @@ test('honest lookups distinguish agreement, skipped checks and retained anchors'
   await expect(scope).toContainText('Inclusion establishes publication under the selected head');
   await expect(scope).toContainText('omits checks for head freshness and for higher versions of a binding');
   await expect(scope).toContainText('An absent head or proof leaves the corresponding check unverified');
+  await expect(scope).toContainText('The classroom log has no witness or independent auditing service');
   const scan = await new AxeBuilder({ page }).include('section[aria-labelledby="ladder-h"]').include('section[aria-labelledby="scope-h"]')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);

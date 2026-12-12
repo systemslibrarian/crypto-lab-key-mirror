@@ -178,7 +178,7 @@ export function mountLadder(container: HTMLElement): void {
         verdictSlot.append(el(
           'p',
           { className: 'note' },
-          'Agreement here covers these two views at the displayed epoch and size. Device compromise, unprotected backups, and untrusted messaging software remain separate risks.',
+          'Agreement here covers these two views at the displayed epoch and size. The classroom checks cover the replies shown. Parakeet uses a witness certificate for the latest update and assumes an honest auditor checks each epoch. Device compromise, unprotected backups, and untrusted messaging software remain separate risks.',
         ));
         if (checksFailed) {
           verdictSlot.append(verdictChip('warn', 'LOCAL VERIFICATION FAILED — matching heads cannot substitute for a failed proof or signature check'));

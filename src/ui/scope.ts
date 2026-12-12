@@ -85,6 +85,18 @@ export function mountScope(container: HTMLElement): void {
             'This lesson uses a flat RFC 6962 binding log and a separate VRF exhibit. Inclusion establishes publication under the selected head. The lesson omits checks for head freshness and for higher versions of a binding; the IETF KEYTRANS draft specifies both in its versioned map and history log.',
           ),
         ),
+        el(
+          'li',
+          {},
+          el('span', { className: 'check-label' }, 'Who checks directory updates?'),
+          el(
+            'div',
+            { className: 'check-detail' },
+            'The classroom directory signs its own tree heads, which the clients check for the replies they receive. In ',
+            a('https://www.ndss-symposium.org/wp-content/uploads/2023/02/ndss2023_f545_paper.pdf#page=11', 'Parakeet’s read protocol'),
+            ', the directory returns a witness certificate for the latest update and proof that the answer belongs to that certified state. Its model also assumes at least one honest auditor checks each epoch’s update. The classroom log has no witness or independent auditing service.',
+          ),
+        ),
       ),
       el(
         'p',
