@@ -47,6 +47,7 @@ test('the honest consistency stepper preserves focus and scopes its verdict', as
   await page.setViewportSize({ width: 390, height: 910 });
   await page.goto('./');
   const panel = page.locator('section[aria-labelledby="stepper-h"]');
+  await expect(panel).toContainText('form the beginning of the leaf sequence committed to by the returned root');
   const run = panel.getByRole('button', { name: 'Run all steps' });
   const next = panel.getByRole('button', { name: 'Next hash step' });
   const rows = panel.locator('.trace-table tbody tr:visible');
@@ -70,6 +71,19 @@ test('the honest consistency stepper preserves focus and scopes its verdict', as
   const scan = await new AxeBuilder({ page }).include('section[aria-labelledby="stepper-h"]')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
+});
+
+test('ordinary directory consistency describes the committed leaves', async ({ page }) => {
+  await page.goto('./');
+  await expect(page.locator('#evil-toggle')).not.toBeChecked();
+  const panel = page.locator('section[aria-labelledby="ladder-h"]');
+  await panel.locator('#layer-3').check();
+  const run = panel.getByRole('button', { name: 'Run the lookups at this layer' });
+  await run.click();
+  await expect(panel.getByText('Skipped: Merkle consistency proof', { exact: true })).toHaveCount(2);
+  await run.click();
+  await expect(panel.getByText(/match the ordered leaves committed to by my previous root/)).toHaveCount(2);
+  await expect(panel.getByText('Skipped: Merkle consistency proof', { exact: true })).toHaveCount(0);
 });
 
 test('an ordinary Key Mirror run verifies both tags and Reset retires evidence', async ({ page }) => {

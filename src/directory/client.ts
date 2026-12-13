@@ -94,7 +94,7 @@ export class DirectoryClient {
           label: 'Merkle consistency proof',
           ok,
           detail: ok
-            ? `my old root (size ${this.lastSTH.size}) is provably a prefix of the new tree (size ${res.sth.size}) — nothing I saw was retracted`
+            ? `the first ${this.lastSTH.size} leaves of the returned tree (size ${res.sth.size}) match the ordered leaves committed to by my previous root`
             : 'the supplied proof did not establish an extension of the tree I already accepted',
         });
       }

@@ -39,7 +39,12 @@ describe('honest directory', () => {
       expect.objectContaining({ label: 'Merkle consistency proof', ok: false }),
     );
     expect(client.lastSTH).toBe(first.sth);
-    expect((await client.verify(complete, 4)).every((check) => check.ok)).toBe(true);
+    const checks = await client.verify(complete, 4);
+    expect(checks.every((check) => check.ok)).toBe(true);
+    expect(checks).toContainEqual(expect.objectContaining({
+      label: 'Merkle consistency proof',
+      detail: 'the first 3 leaves of the returned tree (size 4) match the ordered leaves committed to by my previous root',
+    }));
     expect(client.lastSTH).toBe(complete.sth);
   });
 

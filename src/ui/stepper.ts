@@ -248,7 +248,7 @@ export function mountStepper(container: HTMLElement): void {
       el(
         'p',
         { className: 'panel-lede' },
-        'A consistency proof lets a client check that a new root extends an old root it trusts. This stepper compares fixture roots and does not check head signatures. Use Next hash step to reveal one row at a time before the final byte-for-byte comparison.',
+        'A consistency proof checks that the leaves committed to by the previous root form the beginning of the leaf sequence committed to by the returned root. This stepper compares fixture roots and does not check head signatures. Use Next hash step to reveal one row at a time before the final byte-for-byte comparison.',
       ),
       el(
         'fieldset',
