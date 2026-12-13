@@ -250,7 +250,7 @@ test('exhibit 2 — layer 4 gossip proves equivocation from two validly signed h
     'EQUIVOCATION PROVEN — authenticated heads at the same epoch and size have different roots',
   );
   await expect(page.locator('.chip-warn')).toContainText(
-    'Detection, not prevention — messages Alice already sent were already read',
+    'Comparing heads leaves any earlier disclosure in place',
   );
   // Every client-side check still passed; gossip is what caught it.
   // Checks must actually run here: 2 clients x (binding sig, head sig, inclusion);

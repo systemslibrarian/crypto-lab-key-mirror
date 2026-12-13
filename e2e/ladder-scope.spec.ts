@@ -38,6 +38,8 @@ test('honest lookups distinguish agreement, skipped checks and retained anchors'
   await expect(verdict).toHaveCount(0);
   await run.click();
   await expect(verdict).toContainText('Roots match for this pair of authenticated heads');
+  const gossip = panel.locator('.verdict-slot').filter({ hasText: 'Gossip: Alice and Carol swap signed tree heads' });
+  await expect(gossip).toContainText('This step compares directory replies. The separate message exercise tracks whether its example message was read.');
   await expect(verdict).toContainText('these two views at the displayed epoch and size');
   await expect(verdict).toContainText('Parakeet uses a witness certificate for the latest update');
   await expect(verdict).toContainText('unprotected backups');

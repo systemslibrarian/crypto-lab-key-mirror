@@ -157,6 +157,7 @@ export function mountLadder(container: HTMLElement): void {
         { className: 'verdict-slot' },
         el('p', { className: 'slot-title' }, 'Gossip: Alice and Carol swap signed tree heads'),
         el('p', { className: 'note' }, 'Detection here requires a comparison across the two views. Permanently separated groups can each see an internally consistent history.'),
+        el('p', { className: 'note' }, 'This step compares directory replies. The separate message exercise tracks whether its example message was read.'),
         el('span', { className: 'hexlabel' }, `Alice’s head (epoch ${sthA.epoch}, size ${sthA.size}) — signature ${g.aSigned ? 'valid ✓' : 'invalid ✗'}`),
         rootDiff.aNode,
         el('span', { className: 'hexlabel' }, `Carol’s head (epoch ${sthC.epoch}, size ${sthC.size}) — signature ${g.bSigned ? 'valid ✓' : 'invalid ✗'}`),
@@ -168,7 +169,7 @@ export function mountLadder(container: HTMLElement): void {
       if (g.equivocationProven) {
         verdictSlot.append(
           verdictChip('safe', 'EQUIVOCATION PROVEN — authenticated heads at the same epoch and size have different roots'),
-          verdictChip('warn', 'Detection, not prevention — messages Alice already sent were already read'),
+          verdictChip('warn', 'Comparing heads leaves any earlier disclosure in place'),
         );
       } else if (g.outcome === 'match') {
         const agreement = 'Roots match for this pair of authenticated heads';
