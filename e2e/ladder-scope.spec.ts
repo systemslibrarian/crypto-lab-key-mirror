@@ -22,6 +22,10 @@ test('honest lookups distinguish agreement, skipped checks and retained anchors'
   await expect(verdict).toContainText('2/2 crypto checks passed');
   await expect(panel.getByText(/signature verifies under the configured directory key/)).toHaveCount(2);
   await expect(verdict).toContainText('no independent evidence that the key is authorized');
+  await panel.getByText('Expert view: what each artifact actually is').press('Enter');
+  const explanation = panel.locator('details[open]');
+  await expect(explanation).toContainText('The directory signs the binding with Ed25519');
+  await expect(explanation).toContainText('each client verifies that signature using the configured directory public key');
 
   await panel.locator('#layer-3').check();
   await run.click();
