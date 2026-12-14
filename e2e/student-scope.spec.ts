@@ -66,6 +66,8 @@ test('the honest consistency stepper preserves focus and scopes its verdict', as
   await expect(result).toContainText(merkleRoot(oldEntries).toString('hex'));
   await expect(result).toContainText(merkleRoot([...oldEntries, 'grace:key1']).toString('hex'));
   await panel.getByText('Expert view: the algorithm being stepped', { exact: true }).press('Enter');
+  await expect(panel).toContainText('start both running hashes with the old root when the old tree size is a power of two');
+  await expect(panel).toContainText('Otherwise use the first proof node');
   await expect(panel).toContainText('an instrumented implementation');
   await expect(panel).toContainText('Separate tests check the ordinary verifier');
   const scan = await new AxeBuilder({ page }).include('section[aria-labelledby="stepper-h"]')

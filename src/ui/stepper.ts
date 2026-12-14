@@ -268,7 +268,7 @@ export function mountStepper(container: HTMLElement): void {
         el(
           'p',
           { className: 'note' },
-          'This is RFC 9162 §2.1.4.2 (the RFC 6962 consistency check): seed two running hashes from the proof, fold in each node — left of both, or right of the new tree only, chosen by the bit pattern of the sizes — then require the first to equal the old root and the second the new root. The stepper uses an instrumented implementation. Agreement tests compare it with the ordinary verifier on every honest size pair through 16 leaves. Separate tests check the ordinary verifier against Certificate Transparency reference vectors.',
+          'The stepper uses RFC 9162 §2.1.4.2 to check consistency between two fixture roots. For a growing tree, start both running hashes with the old root when the old tree size is a power of two. Otherwise use the first proof node. The tree sizes determine where each remaining proof node is combined. Verification checks both reconstructed roots and that the proof accounts for the new tree size. The stepper uses an instrumented implementation. Agreement tests compare it with the ordinary verifier on every honest size pair through 16 leaves. Separate tests check the ordinary verifier against Certificate Transparency reference vectors.',
         ),
       ),
     ),
