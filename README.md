@@ -62,6 +62,8 @@ Security model: the **directory server is the adversary**. Clients check signatu
 
 **Standards rechecked 11 December 2026.** The [Datatracker](https://datatracker.ietf.org/doc/draft-ietf-keytrans-architecture/) still lists architecture draft -13 in the RFC Editor queue and now reports that it is awaiting reference checking and formatting. The [wire protocol](https://datatracker.ietf.org/doc/draft-ietf-keytrans-protocol/) remains an active Internet-Draft at revision -06.
 
+**Standards rechecked 14 December 2026.** [Key Transparency Architecture draft -13](https://datatracker.ietf.org/doc/draft-ietf-keytrans-architecture/) remains in the RFC Editor queue. The Datatracker lists its current editor status as “Awaiting Editor Assignment.” The separate [Key Transparency Protocol draft -06](https://datatracker.ietf.org/doc/draft-ietf-keytrans-protocol/) remains an active Internet-Draft.
+
 **Standards reviewed 15 November 2026:** the Signal references were updated from "Signal's planned KT" to the shipped feature described in Signal's 11 August 2026 post *Introducing Automatic Key Verification*; only what that post states is repeated here.
 
 ## How to Run Locally
