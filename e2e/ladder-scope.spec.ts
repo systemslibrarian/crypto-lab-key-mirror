@@ -26,6 +26,10 @@ test('honest lookups distinguish agreement, skipped checks and retained anchors'
   const explanation = panel.locator('details[open]');
   await expect(explanation).toContainText('The directory signs the binding with Ed25519');
   await expect(explanation).toContainText('each client verifies that signature using the configured directory public key');
+  await expect(explanation).toContainText('The classroom directory scans the log backward');
+  await expect(explanation).toContainText('A search can inspect every binding.');
+  await expect(explanation).toContainText('the inclusion proof confirms publication of the returned binding');
+
 
   await panel.locator('#layer-3').check();
   await run.click();

@@ -259,6 +259,11 @@ export function mountLadder(container: HTMLElement): void {
         el(
           'p',
           { className: 'note' },
+          'The classroom directory scans the log backward and returns the first matching record it finds. A search can inspect every binding. The scan runs inside the directory. For the client, the inclusion proof confirms publication of the returned binding under the signed head. A proof that the directory returned the complete set for a label requires additional evidence.',
+        ),
+        el(
+          'p',
+          { className: 'note' },
           'The directory signs the binding with Ed25519 over a domain-separated encoding. At layer 1, each client verifies that signature using the configured directory public key. Layer 2 also checks the signed tree head and an audit path to this binding. Inclusion alone cannot establish that it is the latest version. The lab also omits a freshness check on the head. Layer 3 adds an RFC 6962 consistency proof from the client’s previously accepted head. Layer 4 is out-of-band: the clients compare heads directly, which deployed systems approximate with gossip protocols, third-party auditors, or anonymized head checks. In IETF KEYTRANS the map is a prefix tree over VRF labels with an inclusion proof per epoch; the log-of-roots plays the role the plain log plays here.',
         ),
       ),

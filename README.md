@@ -98,7 +98,7 @@ The reusable Number-based inclusion and consistency APIs, and the traced verifie
 
 ## Performance
 
-In-page proofs are over toy-sized logs (≤ 33 leaves); the offline verifier regression suite also covers large counters without allocating billions of leaves. ECVRF proving is a few curve multiplications; these tests do not measure production-scale log throughput.
+The classroom directory scans its chronological binding array backward until it finds the label. It may examine every record. Clients receive an inclusion proof for the returned record. Proving a complete lookup by label requires additional evidence. [Tomescu et al., pp. 2 and 10](https://aptoslabs.com/pdf/2018-721.pdf) explain the costs of keyed completeness proofs for a chronological Merkle log. In-page proofs are over toy-sized logs (≤ 33 leaves). The offline verifier regression suite also covers large counters without allocating billions of leaves. ECVRF proving is a few curve multiplications; these tests do not measure production-scale log throughput.
 
 ---
 
