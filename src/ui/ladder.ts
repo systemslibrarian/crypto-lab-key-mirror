@@ -157,7 +157,6 @@ export function mountLadder(container: HTMLElement): void {
         { className: 'verdict-slot' },
         el('p', { className: 'slot-title' }, 'Gossip: Alice and Carol swap signed tree heads'),
         el('p', { className: 'note' }, 'Detection here requires a comparison across the two views. Permanently separated groups can each see an internally consistent history.'),
-        el('p', { className: 'note' }, 'This step compares directory replies. The separate message exercise tracks whether its example message was read.'),
         el('span', { className: 'hexlabel' }, `Alice’s head (epoch ${sthA.epoch}, size ${sthA.size}) — signature ${g.aSigned ? 'valid ✓' : 'invalid ✗'}`),
         rootDiff.aNode,
         el('span', { className: 'hexlabel' }, `Carol’s head (epoch ${sthC.epoch}, size ${sthC.size}) — signature ${g.bSigned ? 'valid ✓' : 'invalid ✗'}`),
@@ -196,13 +195,13 @@ export function mountLadder(container: HTMLElement): void {
         verdictSlot.append(verdictChip('warn', 'LOCAL VERIFICATION FAILED — at least one client rejected its evidence'));
       } else if (malicious) {
         verdictSlot.append(
-          verdictChip('alarm', `LIE UNDETECTED at layer ${layer} — Alice is encrypting to the attacker`),
+          verdictChip('alarm', `LIE UNDETECTED at layer ${layer} — Alice accepted the substituted key`),
         );
         if (layer === 3 && anchoredBefore) {
           const consistencyCheck = checksA.find((c) => c.label.includes('consistency'));
           if (consistencyCheck?.ok) {
             verdictSlot.append(
-              verdictChip('warn', 'Consistency PASSED across the fork — and still missed the lie'),
+              verdictChip('warn', 'Alice’s consistency check passed for her own view'),
               el(
                 'p',
                 { className: 'note' },
@@ -246,7 +245,7 @@ export function mountLadder(container: HTMLElement): void {
       el(
         'p',
         { className: 'panel-lede' },
-        'Pick how much verification Alice’s and Carol’s clients do, then run their lookups against the directory as it currently stands (use the toggle in Exhibit 1 to make it malicious). Every proof the server produces is genuine — watch how far genuine proofs carry a lie.',
+        'Pick how much verification Alice’s and Carol’s clients do, then run their lookups. The directory setting in Exhibit 1 controls which replies they receive. This exhibit checks the directory replies. The separate message exercise shows what happens when Alice uses a returned key.',
       ),
       fields,
       el('div', { className: 'controls' }, runBtn, forgetBtn),

@@ -209,7 +209,7 @@ test('exhibit 2 — layers 0-3: every crypto check passes and the lie survives a
     await page.locator(`#layer-${layer}`).check();
     await page.locator('#ladder-run').click();
     await expect(page.locator('.chip-alarm')).toContainText(
-      `LIE UNDETECTED at layer ${layer} — Alice is encrypting to the attacker`,
+      `LIE UNDETECTED at layer ${layer} — Alice accepted the substituted key`,
     );
 
     const { passed, total } = await assertChecksSummaryConsistent(page);
@@ -291,7 +291,7 @@ test('exhibit 2 — an anchored client sees consistency PASS across the fork', a
   await setToggles(page, { malicious: true, tamper: false });
   await page.locator('#ladder-run').click();
 
-  await expect(page.locator('.chip-warn')).toContainText('Consistency PASSED across the fork — and still missed the lie');
+  await expect(page.locator('.chip-warn')).toContainText('Alice’s consistency check passed for her own view');
   await expect(
     page.locator('.verdict-slot', { hasText: 'Alice’s checks' }).locator('.checklist'),
   ).toContainText('✓ Merkle consistency proof');

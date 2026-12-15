@@ -8,6 +8,8 @@ test('honest lookups distinguish agreement, skipped checks and retained anchors'
   const run = panel.getByRole('button', { name: 'Run the lookups at this layer' });
   const verdict = panel.locator('.verdict-slot', { hasText: 'Security verdict' });
 
+  await expect(panel.locator('.panel-lede')).toContainText('This exhibit checks the directory replies.');
+  await expect(panel.locator('.panel-lede')).toContainText('The separate message exercise shows what happens');
   await expect(page.locator('.cl-hero-sub')).toContainText('append-only Merkle log');
   await expect(page.locator('.cl-hero-why-text')).toContainText('depends on which signed history clients can compare');
   await expect(page.locator('#evil-toggle')).not.toBeChecked();
@@ -43,7 +45,7 @@ test('honest lookups distinguish agreement, skipped checks and retained anchors'
   await run.click();
   await expect(verdict).toContainText('Roots match for this pair of authenticated heads');
   const gossip = panel.locator('.verdict-slot').filter({ hasText: 'Gossip: Alice and Carol swap signed tree heads' });
-  await expect(gossip).toContainText('This step compares directory replies. The separate message exercise tracks whether its example message was read.');
+  await expect(gossip).toContainText('Detection here requires a comparison across the two views.');
   await expect(verdict).toContainText('these two views at the displayed epoch and size');
   await expect(verdict).toContainText('Parakeet uses a witness certificate for the latest update');
   await expect(verdict).toContainText('unprotected backups');
