@@ -15,6 +15,9 @@ test('authorized rotation recognizes both keys in a separate verified history', 
   await expect(panel).toContainText('checks back later to confirm that the version stayed visible long enough for its owner to check');
   await expect(panel.getByRole('link', { name: 'KEYTRANS contact monitoring' })).toHaveAttribute('href', /#section-4\.1$/);
   await expect(panel).toContainText('A complete monitor also needs evidence that it received every update it was required to check.');
+  await expect(panel).toContainText('The rotation example starts with a local record of which keys Bob authorized.');
+  await expect(panel).toContainText('Its strict policy requires that key to sign the change');
+  await expect(panel.getByRole('link', { name: 'CONIKS §4.3.2' })).toHaveAttribute('href', /#page=9$/);
 
   await audit.click();
   await expect(panel.getByRole('listitem')).toHaveCount(1);

@@ -159,6 +159,13 @@ export function mountMonitor(container: HTMLElement): void {
         el('a', { href: 'https://datatracker.ietf.org/doc/html/draft-ietf-keytrans-architecture-13#section-4.1' }, 'KEYTRANS contact monitoring'),
         ', the label owner’s client checks regularly in the background for unexpected changes. A client that receives a recently added version checks back later to confirm that the version stayed visible long enough for its owner to check.',
       ),
+      el(
+        'p',
+        { className: 'note' },
+        'The rotation example starts with a local record of which keys Bob authorized. How a real service authorizes a change depends on its policy. ',
+        el('a', { href: 'https://sns.cs.princeton.edu/assets/papers/2015-sec-melara.pdf#page=9' }, 'CONIKS §4.3.2'),
+        ' describes a recovery option for users who lose the previous key. Its strict policy requires that key to sign the change, which can block account recovery if the key is lost.',
+      ),
       el('div', { className: 'controls' }, auditBtn, rotationBtn, devicesBtn, unavailableBtn),
       out,
     ),
