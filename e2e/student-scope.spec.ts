@@ -115,6 +115,44 @@ test('an ordinary Key Mirror run verifies both tags and Reset retires evidence',
   expect(report.violations.map(issue => issue.id)).toEqual([]);
 });
 
+test('an unavailable honest opening does not claim that the ciphertext changed', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 910 });
+  await page.addInitScript(() => {
+    const decrypt = crypto.subtle.decrypt.bind(crypto.subtle);
+    let unavailable = true;
+    crypto.subtle.decrypt = (...args) => {
+      if (unavailable) {
+        unavailable = false;
+        return Promise.reject(new DOMException('Test browser could not open the message', 'InvalidStateError'));
+      }
+      return decrypt(...args);
+    };
+  });
+  await page.goto('./');
+  const panel = page.locator('section[aria-labelledby="attack-h"]');
+  const run = panel.getByRole('button', { name: 'Run all steps' });
+  const message = panel.getByRole('textbox', { name: 'Message Alice sends' });
+  await expect(panel.locator('#evil-toggle')).not.toBeChecked();
+  await expect(panel.locator('#tamper-toggle')).not.toBeChecked();
+  await message.fill('Library notice');
+  await run.press('Enter');
+  const verdict = panel.locator('.verdict-row');
+  await expect(verdict).toContainText('1 of 2 message openings were refused');
+  await expect(verdict).toContainText('OPENING REFUSED');
+  await expect(verdict).toContainText('The browser’s refusal alone does not diagnose the cause.');
+  await expect(panel).not.toContainText('flipped bit');
+  await expect(panel).not.toContainText('received: “Library notice”');
+  const scan = await new AxeBuilder({ page }).include('section[aria-labelledby="attack-h"]')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+
+  await panel.getByRole('button', { name: 'Reset' }).click();
+  await expect(verdict).toBeEmpty();
+  await run.press('Enter');
+  await expect(verdict).toContainText('All 2 AES-GCM tags verified');
+  await expect(panel).toContainText('received: “Library notice”');
+});
+
 test('the honest sequence ignores overlapping run commands and clears evidence on edit', async ({ page }) => {
   await page.goto('./');
   const panel = page.getByRole('region', { name: /The lie/ });

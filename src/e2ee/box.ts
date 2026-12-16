@@ -68,7 +68,7 @@ export async function seal(
   return { nonce, ciphertext: new Uint8Array(ct), senderPk, recipientPk };
 }
 
-/** Returns the plaintext, or null if the AES-GCM tag check fails (fail-closed). */
+/** Returns plaintext only after a successful open. A refusal returns null without a cause. */
 export async function open(recipientSk: Uint8Array, msg: SealedMessage): Promise<string | null> {
   try {
     const shared = dh(recipientSk, msg.senderPk);

@@ -476,7 +476,7 @@ async function stepAttackThrough(page: Page, label: string): Promise<void> {
  * palette:
  *
  *   honest + clean   → `.chip-ok`    CONSISTENT
- *   honest + flipped → `.chip-warn`  TAMPER DETECTED
+ *   honest + flipped → `.chip-warn`  TAMPER EXERCISE
  *   evil   + clean   → `.chip-alarm` INTERCEPTED, UNDETECTED
  *   evil   + flipped → `.chip-warn`  plus the alarm ledger and the shadow view
  *
@@ -513,7 +513,7 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await expect(page.locator('#attack-step')).toBeEnabled();
   await scan(page, `${theme} / honest+flipped, reset`);
   await page.locator('#attack-run').click();
-  await expect(page.locator('.chip-warn')).toContainText('TAMPER DETECTED');
+  await expect(page.locator('.chip-warn')).toContainText('TAMPER EXERCISE');
   await scan(page, `${theme} / honest+flipped verdict`);
 
   /* ── Exhibit 1, quadrant 3: malicious directory, clean ─────────────────── */
@@ -529,7 +529,7 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   /* ── Exhibit 1, quadrant 4: malicious directory, bit flipped ──────────── */
   await page.locator('#tamper-toggle').check();
   await page.locator('#attack-run').click();
-  await expect(page.locator('.chip-warn')).toContainText('TAMPER DETECTED');
+  await expect(page.locator('.chip-warn')).toContainText('TAMPER EXERCISE');
   await scan(page, `${theme} / evil+flipped verdict`);
 
   // A custom message, so the exhibit is not only ever scanned with its default

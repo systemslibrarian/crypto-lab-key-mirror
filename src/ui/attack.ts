@@ -40,14 +40,11 @@ export function mountAttack(container: HTMLElement): void {
 
   const tamperBox = el('input', { type: 'checkbox', id: 'tamper-toggle' }) as HTMLInputElement;
 
-  // --- Real record of what the AEAD actually did this run.
-  // The "cryptographic results" chip below is derived from this and nothing else.
-  // It exists so the chip can go WRONG: flip the tamper toggle and a tag really
-  // fails, and the chip has to say so. That contrast is the exhibit — AES-GCM
-  // catches a flipped bit every time, and cannot catch a substituted key even once.
+  // Record the outcome of each open separately from changes made by the fixture.
   interface OpenAttempt {
     who: string;
     ok: boolean;
+    changedByFixture: boolean;
   }
   let openAttempts: OpenAttempt[] = [];
   let agreements = 0;
@@ -63,11 +60,12 @@ export function mountAttack(container: HTMLElement): void {
     return seal(senderSk, senderPk, recipientPk, plaintext);
   }
 
-  /** open(), with the tag-verification outcome recorded. Returns null on tag failure. */
-  async function openCounted(recipientSk: Uint8Array, msg: SealedMessage, who: string): Promise<string | null> {
+  async function openCounted(
+    recipientSk: Uint8Array, msg: SealedMessage, who: string, changedByFixture = false,
+  ): Promise<string | null> {
     agreements++;
     const pt = await open(recipientSk, msg);
-    openAttempts.push({ who, ok: pt !== null });
+    openAttempts.push({ who, ok: pt !== null, changedByFixture });
     return pt;
   }
 
@@ -239,6 +237,7 @@ export function mountAttack(container: HTMLElement): void {
     const malicious = state.dir.isMalicious;
     let aliceKeyForBob = '';
     let aliceMsg: SealedMessage | null = null;
+    let aliceCiphertextChanged = false;
     let forwarded: SealedMessage | null = null;
     let carolMsg: SealedMessage | null = null;
     let malloryPlaintext: string | null = null;
@@ -268,6 +267,7 @@ export function mountAttack(container: HTMLElement): void {
             msgInput.value,
           );
           const flipped = maybeTamper(aliceMsg);
+          aliceCiphertextChanged = flipped;
           log('alice', 'sealed and sent', `ciphertext ${short(bytesToHex(aliceMsg.ciphertext), 24)}`);
           if (flipped) {
             log('mallory', 'flipped one bit of the ciphertext in transit', 'byte 0, low bit', true);
@@ -275,7 +275,7 @@ export function mountAttack(container: HTMLElement): void {
           return {
             detail: flipped
               ? `ciphertext ${short(bytesToHex(aliceMsg.ciphertext), 32)} (nonce ${bytesToHex(aliceMsg.nonce)}) — then one bit of byte 0 was flipped on the wire. Watch what the tag does about it.`
-              : `ciphertext ${short(bytesToHex(aliceMsg.ciphertext), 32)} (nonce ${bytesToHex(aliceMsg.nonce)}) — the encryption is flawless either way`,
+              : `ciphertext ${short(bytesToHex(aliceMsg.ciphertext), 32)} (nonce ${bytesToHex(aliceMsg.nonce)}) — sealed using the directory’s returned key`,
             alarm: flipped,
           };
         },
@@ -287,12 +287,11 @@ export function mountAttack(container: HTMLElement): void {
         {
           title: 'The ciphertext reaches… Mallory, who holds the substituted key',
           run: async () => {
-            const pt = await openCounted(state.mallory.keys.secretKey, aliceMsg!, 'Mallory');
+            const pt = await openCounted(state.mallory.keys.secretKey, aliceMsg!, 'Mallory', aliceCiphertextChanged);
             if (pt === null) {
-              log('mallory', 'decryption REJECTED', 'AES-GCM tag: INVALID ✗', true);
+              log('mallory', 'decryption REJECTED', 'No plaintext was returned', true);
               return {
-                detail:
-                  'the AES-GCM tag check FAILED — Mallory holds the right key but the ciphertext was modified in flight, so the tag rejects it and she gets nothing. This is the tamper AEAD does catch.',
+                detail: 'the browser refused the opening and returned no plaintext.',
                 alarm: true,
               };
             }
@@ -331,14 +330,14 @@ export function mountAttack(container: HTMLElement): void {
           run: async () => {
             if (forwarded === null) {
               return {
-                detail: 'nothing arrived. The flipped bit broke the relay before it reached Bob.',
+                detail: 'nothing arrived. The previous step returned no plaintext to forward.',
                 alarm: true,
               };
             }
             const pt = await openCounted(state.bob.keys.secretKey, forwarded, 'Bob');
             if (pt === null) {
-              log('bob', 'decryption REJECTED', 'AES-GCM tag: INVALID ✗', true);
-              return { detail: 'the AES-GCM tag check FAILED for Bob — the message did not survive the wire.', alarm: true };
+              log('bob', 'decryption REJECTED', 'No plaintext was returned', true);
+              return { detail: 'Bob could not open the forwarded message.', alarm: true };
             }
             log('bob', `received: “${pt}”`, 'AES-GCM tag: valid ✓');
             return {
@@ -351,12 +350,11 @@ export function mountAttack(container: HTMLElement): void {
       defs.push({
         title: 'Bob decrypts it',
         run: async () => {
-          const pt = await openCounted(state.bob.keys.secretKey, aliceMsg!, 'Bob');
+          const pt = await openCounted(state.bob.keys.secretKey, aliceMsg!, 'Bob', aliceCiphertextChanged);
           if (pt === null) {
-            log('bob', 'decryption REJECTED', 'AES-GCM tag: INVALID ✗', true);
+            log('bob', 'decryption REJECTED', 'No plaintext was returned', true);
             return {
-              detail:
-                'the AES-GCM tag check FAILED — one flipped bit and the message is refused outright. AEAD catches this every time.',
+              detail: 'the browser refused the opening and returned no plaintext.',
               alarm: true,
             };
           }
@@ -391,13 +389,13 @@ export function mountAttack(container: HTMLElement): void {
         run: async () => {
           const pt = await openCounted(state.bob.keys.secretKey, carolMsg!, 'Bob (from Carol)');
           if (pt === null) {
-            log('bob', 'decryption REJECTED', 'AES-GCM tag: INVALID ✗', true);
+            log('bob', 'decryption REJECTED', 'No plaintext was returned', true);
             renderVerdict();
-            return { detail: 'Carol’s message was rejected by the tag check. Now look at the verdict.', alarm: true };
+            return { detail: 'the browser refused the opening of Carol’s message.', alarm: true };
           }
           log('bob', `received: “${pt}”`, 'AES-GCM tag: valid ✓');
           renderVerdict();
-          return { detail: 'both conversations work. Now look at the verdict.' };
+          return { detail: 'Carol’s message opened. The verdict summarizes the completed checks.' };
         },
       },
     );
@@ -434,21 +432,22 @@ export function mountAttack(container: HTMLElement): void {
               'p',
               { className: 'chip chip-alarm' },
               el('span', { className: 'chip-icon', 'aria-hidden': 'true' }, '✗'),
-              `${failed.length} of ${total} AES-GCM tag check${total === 1 ? '' : 's'} FAILED (${failed.map((a) => a.who).join(', ')}) — the ciphertext was modified in flight and the tag refused it`,
+              `${failed.length} of ${total} message opening${total === 1 ? ' was' : 's were'} refused (${failed.map((a) => a.who).join(', ')})`,
             ),
     );
     const verdictSlot = el('div', { className: 'verdict-slot' }, el('p', { className: 'slot-title' }, 'Security verdict'));
     if (failed.length > 0) {
-      // The bit-flip path: this is the contrast case, and it is the ONE thing the
-      // AEAD can see. Say so, and do not claim the run was clean.
+      const changedCiphertextRefused = failed.some((attempt) => attempt.changedByFixture);
       verdictSlot.append(
-        verdictChip('warn', 'TAMPER DETECTED — the flipped bit was caught and the message refused'),
+        verdictChip('warn', changedCiphertextRefused
+          ? 'TAMPER EXERCISE — the changed ciphertext was refused'
+          : 'OPENING REFUSED — no plaintext returned for the failed message(s)'),
         el(
           'p',
           { className: 'note' },
-          malicious
-            ? 'Note what did and did not happen. The key substitution went by in total silence; the flipped bit was caught instantly. AES-GCM defends the bytes, not the name→key binding. Untick the bit-flip and run it again to see the substitution alone.'
-            : 'One flipped bit and the tag refuses the whole message — AEAD catches this every time, with no directory, no ledger, no transparency log required. That is the check that works. The next run shows the one it cannot make.',
+          changedCiphertextRefused
+            ? 'The exercise changed one bit of Alice’s ciphertext before opening it. The opening returned no plaintext. This tests message authentication under the selected key.'
+            : 'The browser’s refusal alone does not diagnose the cause. Reset the exercise to try again.',
         ),
       );
     } else if (malicious) {

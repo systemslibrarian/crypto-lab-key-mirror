@@ -154,7 +154,7 @@ for (const malicious of [false, true]) {
 
     const cryptoChip = page.locator('.verdict-slot', { hasText: 'Cryptographic results' }).locator('.chip');
     const text = await cryptoChip.innerText();
-    const m = text.match(/(\d+) of (\d+) AES-GCM tag checks? FAILED \(([^)]+)\)/);
+    const m = text.match(/(\d+) of (\d+) message openings were refused \(([^)]+)\)/);
     expect(m, `expected a failure chip, got: ${text}`).not.toBeNull();
     const failed = Number(m![1]);
     const total = Number(m![2]);
@@ -163,17 +163,17 @@ for (const malicious of [false, true]) {
     expect(failed).toBeLessThan(total);
     // The victim of the flipped bit is whoever held the key Alice sealed to.
     expect(who).toBe(malicious ? 'Mallory' : 'Bob');
-    expect(text).toContain('the ciphertext was modified in flight and the tag refused it');
 
     // And the verdict says tamper, not "all clear".
     await expect(page.locator('.chip-warn').first()).toContainText(
-      'TAMPER DETECTED — the flipped bit was caught and the message refused',
+      'TAMPER EXERCISE — the changed ciphertext was refused',
     );
+    await expect(page.locator('.verdict-row')).toContainText('The exercise changed one bit');
     await expect(page.locator('.verdict-row')).not.toContainText('INTERCEPTED, UNDETECTED');
 
-    // A rejection was logged with the reason.
+    // The opening refused without exposing plaintext.
     await expect(page.locator('.actors')).toContainText('decryption REJECTED');
-    await expect(page.locator('.msg-meta', { hasText: 'AES-GCM tag: INVALID' }).first()).toBeVisible();
+    await expect(page.locator('.msg-meta', { hasText: 'No plaintext was returned' }).first()).toBeVisible();
   });
 }
 
