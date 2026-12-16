@@ -1,0 +1,14 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+
+test('the introduction separates the recipient key roles from identity verification', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('.');
+  const intro = page.getByRole('region', { name: 'What is key transparency?' });
+  await expect(intro.getByText(/uses that public key to prepare an encrypted message/i)).toBeVisible();
+  await expect(intro.getByText(/holder of the matching private key/i)).toBeVisible();
+  await expect(intro.getByText(/separate evidence that the public key belongs to your friend/i)).toBeVisible();
+  const scan = await new AxeBuilder({ page }).include('[aria-labelledby="intro-h"]')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});

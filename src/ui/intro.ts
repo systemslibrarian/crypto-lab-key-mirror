@@ -13,7 +13,7 @@ export function mountIntro(container: HTMLElement): void {
         { className: 'panel-lede' },
         'In this directory-based example, your phone asks the app’s server: ',
         el('em', {}, '“what is this person\'s public key?”'),
-        ' Encryption then guarantees that only the holder of that key can read your message. But it cannot tell you whether the key actually belongs to your friend — or to an attacker the server decided to show you instead.',
+        ' Your phone uses that public key to prepare an encrypted message for the holder of the matching private key. The phone needs separate evidence that the public key belongs to your friend.',
       ),
       el(
         'p',
