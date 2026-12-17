@@ -17,7 +17,7 @@ const LAYER_LESSON: Record<DefenseLayer, string> = {
   0: 'Both clients accepted the directory’s replies without running a cryptographic check.',
   1: 'A valid signature authenticates the directory’s statement. It gives no independent evidence that the key is authorized.',
   2: 'Inclusion establishes that a binding appears under the checked tree head. It gives no evidence of a latest binding or a shared history.',
-  3: 'A verified consistency proof links a client’s retained head to its later head and establishes an append-only history for that pair. The first contact has no earlier head to compare.',
+  3: 'At the same tree size, consistency checks root equality and requires an empty proof. For a larger tree, a verified proof establishes an append-only extension of the retained head. The first contact has no earlier head to compare. Freshness needs separate evidence.',
   4: 'Valid signatures authenticate each head. Comparing heads of the same epoch and size can establish agreement or expose a conflict between these two views.',
 };
 
@@ -94,7 +94,7 @@ export function mountLadder(container: HTMLElement): void {
 
     // Pass each client's anchored size so the server must produce a real
     // consistency proof from the head that client already holds (layer 3).
-    const anchoredBefore = alice.lastSTH !== null;
+    const previousAliceSize = alice.lastSTH?.size;
     const resA = await state.dir.lookup('bob', 'shadow', alice.lastSTH?.size ?? null);
     const resC = await state.dir.lookup('bob', 'main', carol.lastSTH?.size ?? null);
     if (runRevision !== resultsRevision) return;
@@ -197,7 +197,7 @@ export function mountLadder(container: HTMLElement): void {
         verdictSlot.append(
           verdictChip('alarm', `LIE UNDETECTED at layer ${layer} — Alice accepted the substituted key`),
         );
-        if (layer === 3 && anchoredBefore) {
+        if (layer === 3 && previousAliceSize !== undefined) {
           const consistencyCheck = checksA.find((c) => c.label.includes('consistency'));
           if (consistencyCheck?.ok) {
             verdictSlot.append(
@@ -205,7 +205,9 @@ export function mountLadder(container: HTMLElement): void {
               el(
                 'p',
                 { className: 'note' },
-                'Alice already held an earlier tree head. The server proved her new (forked) head extends that anchor — genuinely, because it never rewrote her view; it just grew a second history beside it. Append-only is not single-history.',
+                previousAliceSize === resA.sth.size
+                  ? 'Alice’s returned root matches her retained root at the same size. This check covers her own view at that size.'
+                  : 'Alice’s returned tree extends her retained tree. This check covers the two heads in her own view.',
               ),
             );
           }

@@ -90,12 +90,13 @@ export class DirectoryClient {
           res.sth.root,
           res.consistency.proof,
         );
+        const successDetail = this.lastSTH.size === res.sth.size
+          ? 'the roots match at the same tree size and the proof is empty. This check establishes agreement with the retained root at that size.'
+          : `the first ${this.lastSTH.size} leaves of the returned tree (size ${res.sth.size}) match the ordered leaves committed to by my previous root`;
         out.push({
           label: 'Merkle consistency proof',
           ok,
-          detail: ok
-            ? `the first ${this.lastSTH.size} leaves of the returned tree (size ${res.sth.size}) match the ordered leaves committed to by my previous root`
-            : 'the supplied proof did not establish an extension of the tree I already accepted',
+          detail: ok ? successDetail : 'the supplied proof did not establish consistency with the tree I already accepted',
         });
       }
     }

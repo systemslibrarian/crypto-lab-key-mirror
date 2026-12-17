@@ -39,6 +39,8 @@ test('honest lookups distinguish agreement, skipped checks and retained anchors'
   await expect(verdict).toContainText('2 consistency checks skipped on first contact');
   await run.click();
   await expect(verdict).toContainText('8/8 crypto checks passed');
+  await expect(panel.getByText(/the roots match at the same tree size and the proof is empty/)).toHaveCount(2);
+  await expect(verdict).toContainText('Freshness needs separate evidence.');
 
   await panel.locator('#layer-4').check();
   await expect(verdict).toHaveCount(0);
