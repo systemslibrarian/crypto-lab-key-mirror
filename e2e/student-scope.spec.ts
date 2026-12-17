@@ -75,7 +75,7 @@ test('the honest consistency stepper preserves focus and scopes its verdict', as
   expect(scan.violations).toEqual([]);
 });
 
-test('ordinary directory consistency describes the committed leaves', async ({ page }) => {
+test('ordinary directory consistency describes the same-size root check', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('#evil-toggle')).not.toBeChecked();
   const panel = page.locator('section[aria-labelledby="ladder-h"]');
@@ -84,7 +84,12 @@ test('ordinary directory consistency describes the committed leaves', async ({ p
   await run.click();
   await expect(panel.getByText('Skipped: Merkle consistency proof', { exact: true })).toHaveCount(2);
   await run.click();
-  await expect(panel.getByText(/match the ordered leaves committed to by my previous root/)).toHaveCount(2);
+  // The honest directory does not grow between these two lookups, so each
+  // client's retained head and returned head have the same size. The verifier
+  // then requires equal roots and an empty proof (RFC 9162 §2.1.4.2); the
+  // detail must say that rather than claim an extension to a larger tree.
+  await expect(panel.getByText(/the roots match at the same tree size and the proof is empty/)).toHaveCount(2);
+  await expect(panel.getByText(/match the ordered leaves committed to by my previous root/)).toHaveCount(0);
   await expect(panel.getByText('Skipped: Merkle consistency proof', { exact: true })).toHaveCount(0);
 });
 
