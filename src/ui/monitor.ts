@@ -125,7 +125,7 @@ export function mountMonitor(container: HTMLElement): void {
       out.append(
         el('h4', {}, 'Example key-change notice: Bob’s key changed'),
         el('p', { className: 'note' }, 'A key-change notice prompts Bob to check the new binding against his device and rotation records. If he cannot account for the change, he should investigate before relying on the new key.'),
-        el('p', { className: 'note' }, 'The independent authorization record lists the retired and current key. Both remain part of the history after rotation. The inclusion proofs show what was published. Authorization comes from the separate record.'),
+        el('p', { className: 'note' }, 'The independent authorization record lists the retired and current key. In this exercise, both entries remain available after rotation. The inclusion proofs show what was published. Authorization comes from the separate record.'),
       );
     } else if (scenario === 'devices') {
       out.append(el('p', { className: 'note' }, 'The independent authorization record marks both devices active. The log proves each key was published. Their active status comes from the local record.'));
@@ -164,6 +164,13 @@ export function mountMonitor(container: HTMLElement): void {
         'In ',
         el('a', { href: 'https://datatracker.ietf.org/doc/html/draft-ietf-keytrans-architecture-13#section-4.1' }, 'KEYTRANS contact monitoring'),
         ', the label owner’s client checks regularly in the background for unexpected changes. A client that receives a recently added version checks back later to confirm that the version stayed visible long enough for its owner to check.',
+      ),
+      el(
+        'p',
+        { className: 'note' },
+        'How far back an audit can go depends on available records and proofs. In ',
+        el('a', { href: 'https://www.ndss-symposium.org/wp-content/uploads/2023/02/ndss2023_f545_paper.pdf#page=8' }, 'Parakeet’s secure compaction'),
+        ', auditors check which old entries can be removed, and users have time to review obsolete entries before those entries are removed. The classroom log keeps both entries in memory for the exercise.',
       ),
       el(
         'p',
