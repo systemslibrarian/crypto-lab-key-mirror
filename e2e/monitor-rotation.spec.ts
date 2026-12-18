@@ -32,6 +32,10 @@ test('authorized rotation recognizes both keys in a separate verified history', 
   await expect(panel.getByRole('listitem')).toHaveCount(2);
   await expect(panel.getByRole('listitem').nth(0)).toContainText('recognized retired key');
   await expect(panel.getByRole('listitem').nth(1)).toContainText('recognized current key');
+  await expect(panel.getByRole('listitem').nth(0)).toContainText('Example local note: Around 09:10, Bob retired his old phone.');
+  await expect(panel.getByRole('listitem').nth(1)).toContainText('Example local note: Around 09:15, Bob enrolled his replacement phone.');
+  await expect(panel.getByRole('link', { name: 'SEEMless, pp. 1642–1643' }))
+    .toHaveAttribute('href', 'https://doi.org/10.1145/3319535.3363202');
   for (const row of await panel.getByRole('listitem').all()) {
     await expect(row).toContainText('publication established');
   }
@@ -43,6 +47,7 @@ test('authorized rotation recognizes both keys in a separate verified history', 
   await audit.click();
   await expect(panel.getByRole('listitem')).toHaveCount(1);
   await expect(panel).not.toContainText('recognized retired key');
+  await expect(panel).not.toContainText('Example local note:');
   await expect(notice).toHaveCount(0);
 });
 
@@ -88,6 +93,7 @@ test('an unavailable inclusion proof retires the previous successful audit', asy
   await expect(rows.nth(0)).toContainText('publication established');
   await expect(rows.nth(1)).toContainText('publication unverified');
   await expect(rows.nth(1)).toContainText('inclusion proof unavailable');
+  await expect(rows.nth(1)).not.toContainText('Example local note:');
   await expect(panel).not.toContainText('INVESTIGATE');
   await expect(recognized).toHaveCount(0);
 

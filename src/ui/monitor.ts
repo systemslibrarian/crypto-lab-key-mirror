@@ -25,14 +25,18 @@ export function mountMonitor(container: HTMLElement): void {
     out.textContent = 'Checking the selected history…';
     let dir = state.dir;
     const originalKey = bytesToHex(state.bob.keys.publicKey);
-    const authorization = new Map([[originalKey, 'recognized key']]);
+    const authorization = new Map<string, { status: string; note?: string }>([[originalKey, { status: 'recognized key' }]]);
     if (scenario !== 'selected') {
       dir = new KeyDirectory();
       const secondKey = bytesToHex(generateKeyPair().publicKey);
       const rotated = scenario !== 'devices';
       // This record assigns device status independently of the log.
-      authorization.set(originalKey, rotated ? 'recognized retired key' : 'recognized active key · primary device');
-      authorization.set(secondKey, rotated ? 'recognized current key' : 'recognized active key · secondary device');
+      authorization.set(originalKey, rotated
+        ? { status: 'recognized retired key', note: 'Around 09:10, Bob retired his old phone.' }
+        : { status: 'recognized active key · primary device', note: 'Bob kept his phone enrolled.' });
+      authorization.set(secondKey, rotated
+        ? { status: 'recognized current key', note: 'Around 09:15, Bob enrolled his replacement phone.' }
+        : { status: 'recognized active key · secondary device', note: 'Around 10:30, Bob enrolled his tablet.' });
       await dir.register('bob', originalKey);
       await dir.register('bob', secondKey);
     }
@@ -74,6 +78,7 @@ export function mountMonitor(container: HTMLElement): void {
       );
       if (version !== auditVersion) return;
       allIncluded &&= included;
+      const record = included ? authorization.get(f.keyHex) : undefined;
       ul.append(
         el(
           'li',
@@ -81,13 +86,14 @@ export function mountMonitor(container: HTMLElement): void {
           el(
             'span',
             { className: 'check-label' },
-            `epoch ${f.epoch}: ${short(f.keyHex, 18)} — ${included ? (f.recognized ? authorization.get(f.keyHex) : 'unrecognized key') : 'unverified binding'}`,
+            `epoch ${f.epoch}: ${short(f.keyHex, 18)} — ${included ? (record?.status ?? 'unrecognized key') : 'unverified binding'}`,
           ),
           el(
             'div',
             { className: 'check-detail' },
             `leaf ${f.index} · inclusion proof against the authenticated head: ${included ? 'verifies ✓ · publication established' : 'FAILS ✗'}`,
           ),
+          record?.note ? el('div', { className: 'check-detail' }, `Example local note: ${record.note}`) : undefined,
         ),
       );
     }
@@ -165,6 +171,12 @@ export function mountMonitor(container: HTMLElement): void {
         'The rotation example starts with a local record of which keys Bob authorized. How a real service authorizes a change depends on its policy. ',
         el('a', { href: 'https://sns.cs.princeton.edu/assets/papers/2015-sec-melara.pdf#page=9' }, 'CONIKS §4.3.2'),
         ' describes a recovery option for users who lose the previous key. Its strict policy requires that key to sign the change, which can block account recovery if the key is lost.',
+      ),
+      el(
+        'p',
+        { className: 'note' },
+        el('a', { href: 'https://doi.org/10.1145/3319535.3363202' }, 'SEEMless, pp. 1642–1643'),
+        ' assumes users can recognize roughly when they changed their keys. These example notes come from Bob’s separate record. The signed log establishes the order and publication of the displayed bindings under the checked head.',
       ),
       el('div', { className: 'controls' }, auditBtn, rotationBtn, devicesBtn, unavailableBtn),
       out,
