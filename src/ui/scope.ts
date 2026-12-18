@@ -94,7 +94,7 @@ export function mountScope(container: HTMLElement): void {
             { className: 'check-detail' },
             'The classroom directory signs its own tree heads, which the clients check for the replies they receive. In ',
             a('https://www.ndss-symposium.org/wp-content/uploads/2023/02/ndss2023_f545_paper.pdf#page=11', 'Parakeet’s read protocol'),
-            ', the directory returns a witness certificate for the latest update and proof that the answer belongs to that certified state. Its model also assumes at least one honest auditor checks each epoch’s update. The classroom log has no witness or independent auditing service.',
+            ', the directory returns a witness certificate for the update it serves and a proof that the answer belongs to that state (§V-A). The optional freshness check (§V-C) uses a median of signed witness timestamps and assumes bounded clock drift so a client can reject an old reply. The model assumes at least one honest auditor checks each epoch’s update. The classroom log has no witness or independent auditing service.',
           ),
         ),
       ),
