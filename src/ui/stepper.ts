@@ -120,8 +120,8 @@ export function mountStepper(container: HTMLElement): void {
             el('th', { scope: 'col' }, 'step'),
             el('th', { scope: 'col' }, 'operation (real SHA-256, H(0x01‖left‖right))'),
             el('th', { scope: 'col' }, 'proof node'),
-            el('th', { scope: 'col' }, 'fr — rebuilt OLD root'),
-            el('th', { scope: 'col' }, 'sr — rebuilt NEW root'),
+            el('th', { scope: 'col' }, 'fr — accumulates the old root'),
+            el('th', { scope: 'col' }, 'sr — accumulates the new root'),
           ),
         ),
         tbody,
@@ -172,7 +172,7 @@ export function mountStepper(container: HTMLElement): void {
     const verdictSlot = el('div', { className: 'verdict-slot' }, el('p', { className: 'slot-title' }, 'What this proves'));
     if (t.valid) {
       verdictSlot.append(
-        verdictChip('safe', 'APPEND PROVEN — the new tree contains the old tree unchanged'),
+        verdictChip('safe', 'APPEND PROVEN — the old leaves are an unchanged prefix'),
         el('p', { className: 'note' }, `The ${prepared.oldSize} leaves committed by the old fixture root are the first ${prepared.oldSize} leaves under the new fixture root. This result applies to the two roots supplied.`),
       );
     } else {

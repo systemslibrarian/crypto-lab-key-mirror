@@ -62,6 +62,7 @@ test('the honest consistency stepper preserves focus and scopes its verdict', as
   await run.press('Enter');
   const result = panel.locator('#consistency-result');
   await expect(result).toBeFocused();
+  await expect(result).toContainText('APPEND PROVEN — the old leaves are an unchanged prefix');
   await expect(result).toContainText('the first 6 leaves under the new fixture root');
   await expect(result).toContainText(merkleRoot(oldEntries).toString('hex'));
   await expect(result).toContainText(merkleRoot([...oldEntries, 'grace:key1']).toString('hex'));

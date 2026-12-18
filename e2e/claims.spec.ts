@@ -314,7 +314,7 @@ test('exhibit 3 — honest append reconstructs both roots byte-for-byte', async 
   await page.locator('#stepper-all').click();
   await expect(page.locator('.trace-table tbody tr')).toHaveCount(nodes);
 
-  await expect(page.locator('.chip-ok')).toContainText('APPEND PROVEN — the new tree contains the old tree unchanged');
+  await expect(page.locator('.chip-ok')).toContainText('APPEND PROVEN — the old leaves are an unchanged prefix');
   await expect(page.locator('.chip-neutral', { hasText: 'old root reconstructed exactly' })).toBeVisible();
   await expect(page.locator('.chip-neutral', { hasText: 'new root reconstructed exactly' })).toBeVisible();
   // Byte-level honesty: nothing differs.

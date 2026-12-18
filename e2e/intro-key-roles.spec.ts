@@ -8,6 +8,8 @@ test('the introduction separates the recipient key roles from identity verificat
   await expect(intro.getByText(/uses that public key to prepare an encrypted message/i)).toBeVisible();
   await expect(intro.getByText(/holder of the matching private key/i)).toBeVisible();
   await expect(intro.getByText(/separate evidence that the public key belongs to your friend/i)).toBeVisible();
+  await expect(intro).toContainText('The log uses SHA-256 for its Merkle proofs and Ed25519 for signatures.');
+  await expect(intro).toContainText('a separate proof for a verifiable random function');
   const scan = await new AxeBuilder({ page }).include('[aria-labelledby="intro-h"]')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);

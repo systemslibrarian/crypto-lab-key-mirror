@@ -23,7 +23,7 @@ export function mountIntro(container: HTMLElement): void {
       el(
         'p',
         { className: 'note' },
-        'This lab runs the attack first, then rebuilds the defense one layer at a time — every proof below is a real SHA-256 Merkle computation checked by a real verifier, and every signature is real ed25519. Not production crypto: a teaching demo.',
+        'The log uses SHA-256 for its Merkle proofs and Ed25519 for signatures. The label-privacy exhibit shows a separate proof for a verifiable random function. Both are classroom examples.',
       ),
     ),
   );
