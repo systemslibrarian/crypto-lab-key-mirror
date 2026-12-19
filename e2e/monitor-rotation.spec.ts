@@ -15,6 +15,7 @@ test('authorized rotation recognizes both keys in a separate verified history', 
   await expect(panel).toContainText('checks back later to confirm that the version stayed visible long enough for its owner to check');
   await expect(panel.getByRole('link', { name: 'KEYTRANS contact monitoring' })).toHaveAttribute('href', /#section-4\.1$/);
   await expect(panel).toContainText('A complete monitor also needs evidence that it received every update it was required to check.');
+  await expect(panel.getByRole('link', { name: 'Certificate Transparency monitoring' })).toHaveAttribute('href', /rfc9162.html#section-8\.2$/);
   await expect(panel).toContainText('The rotation example starts with a local record of which keys Bob authorized.');
   await expect(panel).toContainText('Its strict policy requires that key to sign the change');
   await expect(panel.getByRole('link', { name: 'Parakeet’s secure compaction' }))
@@ -44,6 +45,10 @@ test('authorized rotation recognizes both keys in a separate verified history', 
     await expect(row).toContainText('publication established');
   }
   await expect(panel).toContainText('All checked bindings in this view have recognized keys');
+  const status = panel.getByRole('status');
+  await expect(status).toContainText('All checked bindings in this view have recognized keys');
+  await expect(status.getByRole('listitem')).toHaveCount(0);
+  await expect(status.getByRole('heading')).toHaveCount(0);
   const scan = await new AxeBuilder({ page }).include('[aria-labelledby="monitor-h"]')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
@@ -92,6 +97,7 @@ test('an unavailable inclusion proof retires the previous successful audit', asy
   await unavailable.press('Enter');
   await expect(unavailable).toBeFocused();
   await expect(panel.getByRole('status')).toContainText('AUDIT INCONCLUSIVE');
+  await expect(panel.getByRole('status').getByRole('listitem')).toHaveCount(0);
   await expect(panel.getByRole('heading', { name: /Example key-change notice/ })).toHaveCount(0);
   await expect(rows).toHaveCount(2);
   await expect(rows.nth(0)).toContainText('publication established');

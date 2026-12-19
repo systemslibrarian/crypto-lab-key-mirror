@@ -12,7 +12,8 @@ import { getState } from './state';
 
 export function mountMonitor(container: HTMLElement): void {
   const state = getState();
-  const out = liveRegion();
+  const status = liveRegion();
+  const out = el('div');
   const auditBtn = el('button', { className: 'btn btn-primary', id: 'monitor-run', type: 'button' }, 'Bob: audit my own key history') as HTMLButtonElement;
   const rotationBtn = el('button', { className: 'btn', id: 'monitor-rotation', type: 'button' }, 'Audit an authorized rotation');
   const devicesBtn = el('button', { className: 'btn', id: 'monitor-devices', type: 'button' }, 'Audit two authorized devices');
@@ -22,7 +23,8 @@ export function mountMonitor(container: HTMLElement): void {
 
   async function audit(scenario: AuditScenario): Promise<void> {
     const version = ++auditVersion;
-    out.textContent = 'Checking the selected history…';
+    clear(out);
+    status.textContent = 'Checking the selected history…';
     let dir = state.dir;
     const originalKey = bytesToHex(state.bob.keys.publicKey);
     const authorization = new Map<string, { status: string; note?: string }>([[originalKey, { status: 'recognized key' }]]);
@@ -47,9 +49,8 @@ export function mountMonitor(container: HTMLElement): void {
     const findings = monitorOwnBindings('bob', bindings, [...authorization.keys()]);
     const sth = await dir.signedTreeHead(view);
     if (version !== auditVersion) return;
-    clear(out);
     if (!verifySignedHead(sth, dir.signingPk)) {
-      out.append(verdictChip('warn', 'AUDIT INCONCLUSIVE — the signed head did not authenticate'));
+      status.replaceChildren(verdictChip('warn', 'AUDIT INCONCLUSIVE — the signed head did not authenticate'));
       return;
     }
 
@@ -98,24 +99,17 @@ export function mountMonitor(container: HTMLElement): void {
       );
     }
 
-    const verdictSlot = el('div', { className: 'verdict-slot' }, el('p', { className: 'slot-title' }, 'Security verdict'));
     const unfamiliar = findings.filter((f) => !f.recognized);
+    let verdict: HTMLElement;
+    let explanation: string | undefined;
     if (!allIncluded) {
-      verdictSlot.append(verdictChip('warn', 'AUDIT INCONCLUSIVE — required inclusion evidence is incomplete'));
+      verdict = verdictChip('warn', 'AUDIT INCONCLUSIVE — required inclusion evidence is incomplete');
     } else if (unfamiliar.length > 0) {
-      verdictSlot.append(
-        verdictChip('warn', `INVESTIGATE — ${unfamiliar.length} unrecognized logged key binding(s)`),
-        el(
-          'p',
-          { className: 'note' },
-          'Check authorized devices and rotation history before deciding whether the key was unauthorized. The inclusion evidence establishes publication.',
-        ),
-      );
+      verdict = verdictChip('warn', `INVESTIGATE — ${unfamiliar.length} unrecognized logged key binding(s)`);
+      explanation = 'Check authorized devices and rotation history before deciding whether the key was unauthorized. The inclusion evidence establishes publication.';
     } else {
-      verdictSlot.append(
-        verdictChip('safe', 'All checked bindings in this view have recognized keys'),
-        el('p', { className: 'note' }, 'The check covers Bob’s entries in the view supplied to this exercise.'),
-      );
+      verdict = verdictChip('safe', 'All checked bindings in this view have recognized keys');
+      explanation = 'The check covers Bob’s entries in the view supplied to this exercise.';
     }
 
     out.append(el('h3', {}, `Bob’s bindings in the selected log view (${findings.length} entr${findings.length === 1 ? 'y' : 'ies'})`));
@@ -130,13 +124,15 @@ export function mountMonitor(container: HTMLElement): void {
     } else if (scenario === 'devices') {
       out.append(el('p', { className: 'note' }, 'The independent authorization record marks both devices active. The log proves each key was published. Their active status comes from the local record.'));
     }
-    out.append(ul, el('div', { className: 'verdict-row' }, verdictSlot));
+    out.append(ul);
+    if (explanation) out.append(el('p', { className: 'note' }, explanation));
+    status.replaceChildren(verdict);
   }
 
   function startAudit(scenario: AuditScenario): void {
     const version = auditVersion + 1;
     void audit(scenario).catch(() => {
-      if (version === auditVersion) out.replaceChildren(verdictChip('warn', 'AUDIT INCONCLUSIVE — evidence was unavailable'));
+      if (version === auditVersion) status.replaceChildren(verdictChip('warn', 'AUDIT INCONCLUSIVE — evidence was unavailable'));
     });
   }
   auditBtn.addEventListener('click', () => startAudit('selected'));
@@ -145,6 +141,7 @@ export function mountMonitor(container: HTMLElement): void {
   unavailableBtn.addEventListener('click', () => startAudit('unavailable'));
   state.onModeChange.push(() => {
     auditVersion++;
+    clear(status);
     clear(out);
   });
 
@@ -157,6 +154,12 @@ export function mountMonitor(container: HTMLElement): void {
         'p',
         { className: 'panel-lede' },
         'Each button runs one classroom audit. For Bob’s first audit, the lesson supplies the log view served to Alice directly when the directory shows different views. Clients with different views need a separate way to compare evidence. The rotation and two-device examples use separate histories and independent records of the keys Bob authorized. A complete monitor also needs evidence that it received every update it was required to check.',
+      ),
+      el(
+        'p',
+        { className: 'note' },
+        el('a', { href: 'https://www.rfc-editor.org/rfc/rfc9162.html#section-8.2' }, 'Certificate Transparency monitoring'),
+        ' gives one example of the broader job: the monitor checks the signed head, inspects every new entry, and verifies that the updated entries agree with the head. Here, Bob checks the bindings in the supplied view.',
       ),
       el(
         'p',
@@ -186,6 +189,7 @@ export function mountMonitor(container: HTMLElement): void {
         ' assumes users can recognize roughly when they changed their keys. These example notes come from Bob’s separate record. The signed log establishes the order and publication of the displayed bindings under the checked head.',
       ),
       el('div', { className: 'controls' }, auditBtn, rotationBtn, devicesBtn, unavailableBtn),
+      status,
       out,
     ),
   );
