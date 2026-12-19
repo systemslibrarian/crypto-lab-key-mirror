@@ -81,6 +81,8 @@ export function mountStepper(container: HTMLElement): void {
   const nextBtn = el('button', { className: 'btn btn-primary', id: 'stepper-next', type: 'button' }, 'Next hash step') as HTMLButtonElement;
   const allBtn = el('button', { className: 'btn', id: 'stepper-all', type: 'button' }, 'Run all steps') as HTMLButtonElement;
 
+  const restartBtn = el('button', { className: 'btn', type: 'button' }, 'Restart honest example') as HTMLButtonElement;
+
   const radioAppend = el('input', { type: 'radio', name: 'scenario', id: 'scn-append', value: 'append', checked: true }) as HTMLInputElement;
   const radioFork = el('input', { type: 'radio', name: 'scenario', id: 'scn-fork', value: 'fork' }) as HTMLInputElement;
 
@@ -197,14 +199,17 @@ export function mountStepper(container: HTMLElement): void {
     clear(finalRegion);
     nextBtn.disabled = true;
     allBtn.disabled = true;
+    restartBtn.setAttribute('aria-disabled', 'true');
     statusLine.textContent = 'building logs and proof…';
     try {
       const result = await buildScenario(which);
       if (revision !== scenarioRevision) return;
       prepared = result;
     } catch {
-      if (revision === scenarioRevision) statusLine.textContent = 'Could not prepare this proof. Choose a scenario to retry.';
+      if (revision === scenarioRevision) statusLine.textContent = 'Could not prepare this proof. Restart the honest example or choose a different scenario.';
       return;
+    } finally {
+      if (revision === scenarioRevision) restartBtn.removeAttribute('aria-disabled');
     }
     renderTable();
     nextBtn.disabled = false;
@@ -237,6 +242,11 @@ export function mountStepper(container: HTMLElement): void {
   allBtn.addEventListener('click', () => {
     while (prepared && shown < rows.length) next();
   });
+  restartBtn.addEventListener('click', () => {
+    if (restartBtn.getAttribute('aria-disabled') === 'true') return;
+    radioAppend.checked = true;
+    void reset();
+  });
   radioAppend.addEventListener('change', () => void reset());
   radioFork.addEventListener('change', () => void reset());
 
@@ -257,7 +267,7 @@ export function mountStepper(container: HTMLElement): void {
         el('span', { className: 'layer-opt' }, radioAppend, el('label', { for: 'scn-append' }, 'Honest append — proof verifies')),
         el('span', { className: 'layer-opt' }, radioFork, el('label', { for: 'scn-fork' }, 'Forked history — proof fails')),
       ),
-      el('div', { className: 'controls' }, nextBtn, allBtn),
+      el('div', { className: 'controls' }, nextBtn, allBtn, restartBtn),
       statusLine,
       tableRegion,
       finalRegion,

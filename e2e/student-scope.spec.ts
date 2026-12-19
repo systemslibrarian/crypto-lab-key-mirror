@@ -25,7 +25,7 @@ test('consistency scenario changes retire the old table and verdict immediately'
     fork.click();
     append.click();
     return {
-      buttonsDisabled: [...section.querySelectorAll<HTMLButtonElement>('.controls button')].every(button => button.disabled),
+      buttonsDisabled: [...section.querySelectorAll<HTMLButtonElement>('.controls button')].every(button => button.disabled || button.getAttribute('aria-disabled') === 'true'),
       hasOldRows: section.querySelectorAll('.trace-table tbody tr').length > 0,
       hasOldVerdict: section.textContent?.includes('APPEND PROVEN'),
     };
@@ -71,6 +71,42 @@ test('the honest consistency stepper preserves focus and scopes its verdict', as
   await expect(panel).toContainText('Otherwise use the first proof node');
   await expect(panel).toContainText('an instrumented implementation');
   await expect(panel).toContainText('Separate tests check the ordinary verifier');
+  const scan = await new AxeBuilder({ page }).include('section[aria-labelledby="stepper-h"]')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
+test('the completed honest proof can restart and recover from unavailable hashing', async ({ page }) => {
+  await page.goto('./');
+  const panel = page.locator('section[aria-labelledby="stepper-h"]');
+  const run = panel.getByRole('button', { name: 'Run all steps' });
+  const next = panel.getByRole('button', { name: 'Next hash step' });
+  const restart = panel.getByRole('button', { name: 'Restart honest example' });
+  const result = panel.locator('#consistency-result');
+  await expect(run).toBeEnabled();
+  await run.press('Enter');
+  await expect(result).toContainText('APPEND PROVEN');
+  await page.evaluate(() => {
+    const digest = crypto.subtle.digest.bind(crypto.subtle);
+    crypto.subtle.digest = () => {
+      crypto.subtle.digest = digest;
+      return Promise.reject(new Error('Classroom hashing temporarily unavailable'));
+    };
+  });
+  await restart.press('Enter');
+  await expect(panel).toContainText('Could not prepare this proof.');
+  await expect(restart).toBeFocused();
+  await expect(restart).toBeEnabled();
+  await expect(next).toBeDisabled();
+  await expect(result).toBeEmpty();
+  await restart.press('Enter');
+  await expect(next).toBeEnabled();
+  await expect(restart).toBeFocused();
+  const rows = panel.locator('.trace-table tbody tr:visible');
+  await expect(rows).toHaveCount(0);
+  await next.press('Enter');
+  await expect(rows).toHaveCount(1);
+  await expect(result).toBeEmpty();
   const scan = await new AxeBuilder({ page }).include('section[aria-labelledby="stepper-h"]')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
