@@ -39,6 +39,7 @@ test('authorized rotation recognizes both keys in a separate verified history', 
   await expect(panel.getByRole('listitem').nth(1)).toContainText('recognized current key');
   await expect(panel.getByRole('listitem').nth(0)).toContainText('Example local note: Around 09:10, Bob retired his old phone.');
   await expect(panel.getByRole('listitem').nth(1)).toContainText('Example local note: Around 09:15, Bob enrolled his replacement phone.');
+  await expect(panel.getByText('Authenticated head: 2 tree entries. Verified inclusion: 2 of 2 Bob bindings.')).toBeVisible();
   await expect(panel.getByRole('link', { name: 'SEEMless, pp. 1642–1643' }))
     .toHaveAttribute('href', 'https://doi.org/10.1145/3319535.3363202');
   for (const row of await panel.getByRole('listitem').all()) {
@@ -55,6 +56,7 @@ test('authorized rotation recognizes both keys in a separate verified history', 
 
   await audit.click();
   await expect(panel.getByRole('listitem')).toHaveCount(1);
+  await expect(panel.getByText('Authenticated head: 3 tree entries. Verified inclusion: 1 of 1 Bob binding.')).toBeVisible();
   await expect(panel).not.toContainText('recognized retired key');
   await expect(panel).not.toContainText('Example local note:');
   await expect(notice).toHaveCount(0);
@@ -97,6 +99,8 @@ test('an unavailable inclusion proof retires the previous successful audit', asy
   await unavailable.press('Enter');
   await expect(unavailable).toBeFocused();
   await expect(panel.getByRole('status')).toContainText('AUDIT INCONCLUSIVE');
+  await expect(panel).toContainText('Only a binding with a verified inclusion proof has an established position in the tree.');
+  await expect(panel.getByText('Authenticated head: 2 tree entries. Verified inclusion: 1 of 2 Bob bindings.')).toBeVisible();
   await expect(panel.getByRole('status').getByRole('listitem')).toHaveCount(0);
   await expect(panel.getByRole('heading', { name: /Example key-change notice/ })).toHaveCount(0);
   await expect(rows).toHaveCount(2);
@@ -113,4 +117,6 @@ test('an unavailable inclusion proof retires the previous successful audit', asy
   await rotation.click();
   await expect(recognized).toBeVisible();
   await expect(panel).not.toContainText('AUDIT INCONCLUSIVE');
+  await expect(panel.getByText('Authenticated head: 2 tree entries. Verified inclusion: 2 of 2 Bob bindings.')).toBeVisible();
+  await expect(panel.getByText('Authenticated head: 2 tree entries. Verified inclusion: 1 of 2 Bob bindings.')).toHaveCount(0);
 });

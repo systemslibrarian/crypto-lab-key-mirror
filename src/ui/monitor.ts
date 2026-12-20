@@ -55,10 +55,9 @@ export function mountMonitor(container: HTMLElement): void {
     }
 
     const ul = el('ul', { className: 'checklist' });
-    let allIncluded = findings.length > 0;
+    let verifiedBindings = 0;
     for (const f of findings) {
       if (scenario === 'unavailable' && f.index === 1) {
-        allIncluded = false;
         ul.append(
           el(
             'li',
@@ -78,7 +77,7 @@ export function mountMonitor(container: HTMLElement): void {
         sth.root,
       );
       if (version !== auditVersion) return;
-      allIncluded &&= included;
+      if (included) verifiedBindings++;
       const record = included ? authorization.get(f.keyHex) : undefined;
       ul.append(
         el(
@@ -102,7 +101,7 @@ export function mountMonitor(container: HTMLElement): void {
     const unfamiliar = findings.filter((f) => !f.recognized);
     let verdict: HTMLElement;
     let explanation: string | undefined;
-    if (!allIncluded) {
+    if (verifiedBindings === 0 || verifiedBindings !== findings.length) {
       verdict = verdictChip('warn', 'AUDIT INCONCLUSIVE — required inclusion evidence is incomplete');
     } else if (unfamiliar.length > 0) {
       verdict = verdictChip('warn', `INVESTIGATE — ${unfamiliar.length} unrecognized logged key binding(s)`);
@@ -113,6 +112,9 @@ export function mountMonitor(container: HTMLElement): void {
     }
 
     out.append(el('h3', {}, `Bob’s bindings in the selected log view (${findings.length} entr${findings.length === 1 ? 'y' : 'ies'})`));
+    const treeEntries = sth.size === 1 ? 'tree entry' : 'tree entries';
+    const bobBindings = findings.length === 1 ? 'Bob binding' : 'Bob bindings';
+    out.append(el('p', { className: 'note' }, `Authenticated head: ${sth.size} ${treeEntries}. Verified inclusion: ${verifiedBindings} of ${findings.length} ${bobBindings}.`));
     if (scenario === 'unavailable') {
       out.append(el('p', { className: 'note' }, 'This simulated lookup provides an authenticated head and the first inclusion proof. The missing second proof leaves that binding’s publication unverified. The available evidence cannot tell Bob why the proof is missing.'));
     } else if (scenario === 'rotation') {
@@ -186,7 +188,7 @@ export function mountMonitor(container: HTMLElement): void {
         'p',
         { className: 'note' },
         el('a', { href: 'https://doi.org/10.1145/3319535.3363202' }, 'SEEMless, pp. 1642–1643'),
-        ' assumes users can recognize roughly when they changed their keys. These example notes come from Bob’s separate record. The signed log establishes the order and publication of the displayed bindings under the checked head.',
+        ' assumes users can recognize roughly when they changed their keys. These example notes come from Bob’s separate record. The signed head authenticates the tree size and root. Only a binding with a verified inclusion proof has an established position in the tree.',
       ),
       el('div', { className: 'controls' }, auditBtn, rotationBtn, devicesBtn, unavailableBtn),
       status,
