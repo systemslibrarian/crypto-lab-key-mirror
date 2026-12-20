@@ -4,6 +4,11 @@ import { expect, test } from '@playwright/test';
 test('the introduction separates the recipient key roles from identity verification', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('.');
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    'content', /helps detect conflicting public-key directory views/,
+  );
+  await expect(page.locator('.cl-hero-desc')).toContainText('A simulated directory');
+  await expect(page.locator('.cl-hero-desc')).toContainText('compare signed evidence');
   const intro = page.getByRole('region', { name: 'What is key transparency?' });
   await expect(intro.getByText(/uses that public key to prepare an encrypted message/i)).toBeVisible();
   await expect(intro.getByText(/holder of the matching private key/i)).toBeVisible();
