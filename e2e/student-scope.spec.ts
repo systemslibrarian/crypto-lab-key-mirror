@@ -52,6 +52,7 @@ test('the honest consistency stepper preserves focus and scopes its verdict', as
   const next = panel.getByRole('button', { name: 'Next hash step' });
   const rows = panel.locator('.trace-table tbody tr:visible');
   await expect(next).toBeEnabled();
+  await expect(panel.getByRole('status')).toContainText('Ready to reveal');
   await expect(rows).toHaveCount(0);
   await expect(panel.locator('#consistency-result')).toBeEmpty();
   await next.press('Enter');
@@ -61,7 +62,8 @@ test('the honest consistency stepper preserves focus and scopes its verdict', as
   await expect(panel.locator('#consistency-result')).toBeEmpty();
   await run.press('Enter');
   const result = panel.locator('#consistency-result');
-  await expect(result).toBeFocused();
+  await expect(result.locator('#consistency-verdict')).toBeFocused();
+  await expect(result).not.toHaveAttribute('aria-live');
   await expect(result).toContainText('APPEND PROVEN — the old leaves are an unchanged prefix');
   await expect(result).toContainText('the first 6 leaves under the new fixture root');
   await expect(result).toContainText(merkleRoot(oldEntries).toString('hex'));

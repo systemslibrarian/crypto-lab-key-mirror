@@ -73,9 +73,7 @@ async function buildScenario(which: Scenario): Promise<Prepared> {
 
 export function mountStepper(container: HTMLElement): void {
   const tableRegion = el('div', { className: 'tracewrap', tabindex: '0', role: 'region', 'aria-label': 'Consistency verification steps' });
-  const finalRegion = liveRegion();
-  finalRegion.id = 'consistency-result';
-  finalRegion.tabIndex = -1;
+  const finalRegion = el('div', { id: 'consistency-result' });
   const statusLine = liveRegion('note');
 
   const nextBtn = el('button', { className: 'btn btn-primary', id: 'stepper-next', type: 'button' }, 'Next hash step') as HTMLButtonElement;
@@ -131,9 +129,9 @@ export function mountStepper(container: HTMLElement): void {
     );
   }
 
-  function renderFinal(): void {
+  function renderFinal(): HTMLElement | null {
     clear(finalRegion);
-    if (!prepared) return;
+    if (!prepared) return null;
     const t = prepared.trace;
     const oldCmp = hexDiff(bytesToHex(t.finalFr), bytesToHex(prepared.oldRoot));
     const newCmp = hexDiff(bytesToHex(t.finalSr), bytesToHex(prepared.newRoot));
@@ -172,14 +170,18 @@ export function mountStepper(container: HTMLElement): void {
     );
 
     const verdictSlot = el('div', { className: 'verdict-slot' }, el('p', { className: 'slot-title' }, 'What this proves'));
+    const verdict = t.valid
+      ? verdictChip('safe', 'APPEND PROVEN — the old leaves are an unchanged prefix')
+      : verdictChip('warn', 'CONSISTENCY PROOF REJECTED — extension not established');
+    verdict.id = 'consistency-verdict';
+    verdict.tabIndex = -1;
+    verdictSlot.append(verdict);
     if (t.valid) {
       verdictSlot.append(
-        verdictChip('safe', 'APPEND PROVEN — the old leaves are an unchanged prefix'),
         el('p', { className: 'note' }, `The ${prepared.oldSize} leaves committed by the old fixture root are the first ${prepared.oldSize} leaves under the new fixture root. This result applies to the two roots supplied.`),
       );
     } else {
       verdictSlot.append(
-        verdictChip('warn', 'CONSISTENCY PROOF REJECTED — extension not established'),
         el(
           'p',
           { className: 'note' },
@@ -188,6 +190,7 @@ export function mountStepper(container: HTMLElement): void {
       );
     }
     finalRegion.append(el('div', { className: 'verdict-row' }, verdictSlot));
+    return verdict;
   }
 
   async function reset(): Promise<void> {
@@ -216,8 +219,8 @@ export function mountStepper(container: HTMLElement): void {
     allBtn.disabled = false;
     statusLine.textContent =
       which === 'append'
-        ? `verifying: does root(${prepared.oldSize}) extend into root(${prepared.newSize})? Proof has ${prepared.proof.length} nodes.`
-        : `verifying: can the server connect the head it gave Alice to the history it shows everyone else? Proof has ${prepared.proof.length} nodes.`;
+        ? `Ready to reveal: does root(${prepared.oldSize}) extend into root(${prepared.newSize})? Proof has ${prepared.proof.length} nodes.`
+        : `Ready to reveal: can the server connect the head it gave Alice to the history it shows everyone else? Proof has ${prepared.proof.length} nodes.`;
   }
 
   function next(): void {
@@ -228,11 +231,11 @@ export function mountStepper(container: HTMLElement): void {
     shown++;
     if (shown >= rows.length) {
       const active = document.activeElement;
-      renderFinal();
+      const verdict = renderFinal();
       nextBtn.disabled = true;
       allBtn.disabled = true;
       statusLine.textContent = 'verification complete — compare the reconstructed roots below.';
-      if (active === nextBtn || active === allBtn) finalRegion.focus();
+      if (active === nextBtn || active === allBtn) verdict?.focus();
     } else {
       statusLine.textContent = `Step ${shown} of ${rows.length} revealed. ${prepared.trace.steps[shown - 1].description}`;
     }
