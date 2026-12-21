@@ -1,8 +1,8 @@
 {
-  "capturedFrom": "main @ 0432e02 (regenerated 2026-12-17; every difference from the a043717 capture is intentional page copy from 877e27a, 9f619d9, 4833171, 7ebcab6, 065aa88, c5fb03f, 18523bb, 76295ba, b3ba50b, c9f2c2b, 1a8207d)",
-  "capturedAt": "2026-12-17",
-  "sha256": "5a40d79d7d113046ac6bb27dcd4819aaf56aff29e70f6e7edc104ccb53d2fd05",
-  "length": 10275,
-  "textContentLength": 15786,
+  "capturedFrom": "main @ b54d2a751619 (desktop idle view; the candidate without its bibliography exactly matches the published 6e45806e572b revision after normalization)",
+  "capturedAt": "2026-12-21",
+  "sha256": "7d2d84bca72d3032f168158effe94a0d4542fc2110870e75729ea3788efb1a6f",
+  "length": 12332,
+  "textContentLength": 17839,
   "textContentNote": "textContent hash varies per load (random values of fixed length); its length is pinned instead"
 }
