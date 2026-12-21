@@ -83,11 +83,14 @@ export function mountVrf(container: HTMLElement): void {
       lastPi = null;
       tamperBtn.disabled = true;
       nameInput.setAttribute('aria-invalid', 'true');
-      out.append(el('p', { className: 'note' }, 'Enter a username before deriving a label.'));
+      out.append(el('p', { className: 'note', id: 'vrf-name-error' }, 'Enter a username before deriving a label.'));
+      nameInput.setAttribute('aria-describedby', 'vrf-name-error');
       renderObserver(null);
+      nameInput.focus();
       return;
     }
     nameInput.removeAttribute('aria-invalid');
+    nameInput.removeAttribute('aria-describedby');
     lastName = name;
     const proof = vrfProve(state.vrfSk, utf8ToBytes(name));
     lastPi = proof.pi;
@@ -155,6 +158,7 @@ export function mountVrf(container: HTMLElement): void {
   nameInput.addEventListener('input', () => {
     const hadError = nameInput.hasAttribute('aria-invalid');
     nameInput.removeAttribute('aria-invalid');
+    nameInput.removeAttribute('aria-describedby');
     if (!hadError && (!lastPi || nameInput.value === lastName)) return;
     lastPi = null;
     lastName = '';

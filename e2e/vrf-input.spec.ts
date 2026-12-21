@@ -25,10 +25,21 @@ test('the label proof uses the entered username and leaves empty input unproved'
   await expect(panel.locator('.label-mine')).toHaveCount(0);
 
   await name.fill('');
-  await derive.click();
+  await derive.press('Enter');
   await expect(panel.getByText('Enter a username before deriving a label.')).toBeVisible();
+  await expect(name).toBeFocused();
+  await expect(name).toHaveAttribute('aria-invalid', 'true');
+  await expect(name).toHaveAccessibleDescription('Enter a username before deriving a label.');
   await expect(values).toHaveCount(0);
   await expect(panel.getByRole('button', { name: 'Flip a byte in the proof' })).toBeDisabled();
+
+  await name.fill('bob');
+  await expect(name).not.toHaveAttribute('aria-invalid');
+  await expect(name).not.toHaveAttribute('aria-describedby');
+  await expect(values).toHaveCount(0);
+  await derive.press('Enter');
+  await expect(values.nth(2)).toHaveText(defaultLabel!);
+  await expect(panel.getByText('Enter a username before deriving a label.')).toHaveCount(0);
 
   const { violations } = await new AxeBuilder({ page })
     .include('section[aria-labelledby="vrf-h"]')
