@@ -47,7 +47,9 @@ test('authorized rotation recognizes both keys in a separate verified history', 
   }
   await expect(panel).toContainText('All checked bindings in this view have recognized keys');
   const status = panel.getByRole('status');
+  await expect(status).toHaveAttribute('aria-atomic', 'true');
   await expect(status).toContainText('All checked bindings in this view have recognized keys');
+  await expect(status).toContainText('Verified inclusion: 2 of 2 Bob bindings.');
   await expect(status.getByRole('listitem')).toHaveCount(0);
   await expect(status.getByRole('heading')).toHaveCount(0);
   const scan = await new AxeBuilder({ page }).include('[aria-labelledby="monitor-h"]')
@@ -99,6 +101,7 @@ test('an unavailable inclusion proof retires the previous successful audit', asy
   await unavailable.press('Enter');
   await expect(unavailable).toBeFocused();
   await expect(panel.getByRole('status')).toContainText('AUDIT INCONCLUSIVE');
+  await expect(panel.getByRole('status')).toContainText('Verified inclusion: 1 of 2 Bob bindings.');
   await expect(panel).toContainText('Only a binding with a verified inclusion proof has an established position in the tree.');
   await expect(panel.getByText('Authenticated head: 2 tree entries. Verified inclusion: 1 of 2 Bob bindings.')).toBeVisible();
   await expect(panel.getByRole('status').getByRole('listitem')).toHaveCount(0);

@@ -13,6 +13,7 @@ import { getState } from './state';
 export function mountMonitor(container: HTMLElement): void {
   const state = getState();
   const status = liveRegion();
+  status.setAttribute('aria-atomic', 'true');
   const out = el('div');
   const auditBtn = el('button', { className: 'btn btn-primary', id: 'monitor-run', type: 'button' }, 'Bob: audit my own key history') as HTMLButtonElement;
   const rotationBtn = el('button', { className: 'btn', id: 'monitor-rotation', type: 'button' }, 'Audit an authorized rotation');
@@ -114,7 +115,7 @@ export function mountMonitor(container: HTMLElement): void {
     out.append(el('h3', {}, `Bob’s bindings in the selected log view (${findings.length} entr${findings.length === 1 ? 'y' : 'ies'})`));
     const treeEntries = sth.size === 1 ? 'tree entry' : 'tree entries';
     const bobBindings = findings.length === 1 ? 'Bob binding' : 'Bob bindings';
-    out.append(el('p', { className: 'note' }, `Authenticated head: ${sth.size} ${treeEntries}. Verified inclusion: ${verifiedBindings} of ${findings.length} ${bobBindings}.`));
+    const coverage = el('p', { className: 'note' }, `Authenticated head: ${sth.size} ${treeEntries}. Verified inclusion: ${verifiedBindings} of ${findings.length} ${bobBindings}.`);
     if (scenario === 'unavailable') {
       out.append(el('p', { className: 'note' }, 'This simulated lookup provides an authenticated head and the first inclusion proof. The missing second proof leaves that binding’s publication unverified. The available evidence cannot tell Bob why the proof is missing.'));
     } else if (scenario === 'rotation') {
@@ -128,7 +129,7 @@ export function mountMonitor(container: HTMLElement): void {
     }
     out.append(ul);
     if (explanation) out.append(el('p', { className: 'note' }, explanation));
-    status.replaceChildren(verdict);
+    status.replaceChildren(verdict, coverage);
   }
 
   function startAudit(scenario: AuditScenario): void {
