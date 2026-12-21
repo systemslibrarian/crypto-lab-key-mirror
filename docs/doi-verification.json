@@ -1,0 +1,76 @@
+{
+  "checkedUtc": "2026-12-21T13:09:36.243373+00:00",
+  "scope": "Bibliographic DOI, author and edition checks for defining constructions and secure-implementation standards. No changes to cryptographic algorithms, attack exercises, hardness estimates or existing research claims; rollout acceptance states unchanged.",
+  "records": [
+    {
+      "doi": "10.1145/3319535.3363202",
+      "crossrefDoi": "10.1145/3319535.3363202",
+      "title": "SEEMless: Secure End-to-End Encrypted Messaging with less Trust",
+      "crossrefTitle": [
+        "SEEMless"
+      ],
+      "authors": [
+        "Melissa Chase",
+        "Apoorvaa Deshpande",
+        "Esha Ghosh",
+        "Harjasleen Malvai"
+      ],
+      "year": 2019,
+      "publisher": "ACM",
+      "venue": "Proceedings of the 2019 ACM SIGSAC Conference on Computer and Communications Security",
+      "crossrefPages": "1639-1656",
+      "officialSource": "https://www.microsoft.com/en-us/research/publication/seemless-secure-end-to-end-encrypted-messaging-with-less-trust/",
+      "crossrefSource": "https://api.crossref.org/works/10.1145/3319535.3363202",
+      "catalogId": "EP2018-0607",
+      "catalogRowAtCheck": 25281,
+      "crossrefSubtitle": [
+        "Secure End-to-End Encrypted Messaging with less&lt;/&gt; Trust"
+      ],
+      "catalogYearAtCheck": 2018,
+      "catalogSourceAtCheck": "https://eprint.iacr.org/2018/607",
+      "editionNote": "Cites the 2019 CCS publication. Catalog entry identifies the 2018 preprint. The full title is normalized from the author institution; raw Crossref subtitle markup is retained.",
+      "citation": "Melissa Chase, Apoorvaa Deshpande, Esha Ghosh, Harjasleen Malvai. SEEMless: Secure End-to-End Encrypted Messaging with less Trust. Proceedings of the 2019 ACM SIGSAC Conference on Computer and Communications Security, 2019, pp. 1639-1656."
+    },
+    {
+      "doi": "10.56553/popets-2025-0170",
+      "crossrefDoi": "10.56553/popets-2025-0170",
+      "title": "\"If You Want to Encrypt It Really, Really Hardcore...\": User Perceptions of Key Transparency in WhatsApp",
+      "crossrefTitle": [
+        "\"If You Want to Encrypt It Really, Really Hardcore...\": User Perceptions of Key Transparency in WhatsApp"
+      ],
+      "authors": [
+        "Konstantin Fischer",
+        "Markus Keil",
+        "Annalina Buckmann",
+        "M. Angela Sasse"
+      ],
+      "year": 2025,
+      "publisher": "Privacy Enhancing Technologies Symposium Advisory Board",
+      "venue": "Proceedings on Privacy Enhancing Technologies",
+      "crossrefPages": "1039-1054",
+      "officialSource": "https://doi.org/10.56553/popets-2025-0170",
+      "crossrefSource": "https://api.crossref.org/works/10.56553/popets-2025-0170",
+      "catalogId": "CL12704",
+      "catalogRowAtCheck": 36512,
+      "citation": "Konstantin Fischer, Markus Keil, Annalina Buckmann, M. Angela Sasse. \"If You Want to Encrypt It Really, Really Hardcore...\": User Perceptions of Key Transparency in WhatsApp. Proceedings on Privacy Enhancing Technologies, 2025, pp. 1039-1054."
+    },
+    {
+      "doi": "10.17487/RFC6962",
+      "crossrefDoi": "10.17487/rfc6962",
+      "title": "Certificate Transparency",
+      "authors": [
+        "B. Laurie",
+        "A. Langley",
+        "E. Kasper"
+      ],
+      "year": 2013,
+      "publisher": "RFC Editor",
+      "officialSource": "https://www.rfc-editor.org/info/rfc6962",
+      "crossrefSource": "https://api.crossref.org/works/10.17487/RFC6962",
+      "primaryMetadataSource": "https://www.rfc-editor.org/rfc/rfc6962.txt",
+      "catalogId": "CL30825",
+      "catalogRowAtCheck": 57152,
+      "citation": "B. Laurie, A. Langley, E. Kasper. Certificate Transparency. RFC 6962, 2013."
+    }
+  ]
+}

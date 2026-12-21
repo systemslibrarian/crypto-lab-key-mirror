@@ -110,3 +110,15 @@ The classroom directory scans its chronological binding array backward until it 
 *Part of the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
 
 *"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*
+
+## Further reading
+
+<!-- BEGIN GENERATED FURTHER READING -->
+
+- **Key-transparency construction.** Melissa Chase, Apoorvaa Deshpande, Esha Ghosh, Harjasleen Malvai. SEEMless: Secure End-to-End Encrypted Messaging with less Trust. Proceedings of the 2019 ACM SIGSAC Conference on Computer and Communications Security, 2019, pp. 1639-1656. [doi:10.1145/3319535.3363202](https://doi.org/10.1145/3319535.3363202). Published construction reference for a directory that supports consistent key lookup.
+- **User understanding of transparency.** Konstantin Fischer, Markus Keil, Annalina Buckmann, M. Angela Sasse. "If You Want to Encrypt It Really, Really Hardcore...": User Perceptions of Key Transparency in WhatsApp. Proceedings on Privacy Enhancing Technologies, 2025, pp. 1039-1054. [doi:10.56553/popets-2025-0170](https://doi.org/10.56553/popets-2025-0170). The empirical paper on how users interpret key-transparency assurances.
+- **Append-only log reference.** B. Laurie, A. Langley, E. Kasper. Certificate Transparency. RFC 6962, 2013. [doi:10.17487/RFC6962](https://doi.org/10.17487/RFC6962). The original Certificate Transparency protocol reference for the Merkle-log comparison.
+
+<!-- END GENERATED FURTHER READING -->
+
+The page and this list share `src/reading.json`. Run `npm run reading:write` in the application directory after editing it; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.

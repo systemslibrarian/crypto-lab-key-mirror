@@ -1,0 +1,26 @@
+[
+  {
+    "doi": "10.1145/3319535.3363202",
+    "citation": "Melissa Chase, Apoorvaa Deshpande, Esha Ghosh, Harjasleen Malvai. SEEMless: Secure End-to-End Encrypted Messaging with less Trust. Proceedings of the 2019 ACM SIGSAC Conference on Computer and Communications Security, 2019, pp. 1639-1656.",
+    "catalogId": "EP2018-0607",
+    "checkedUtc": "2026-12-21",
+    "label": "Key-transparency construction",
+    "note": "Published construction reference for a directory that supports consistent key lookup."
+  },
+  {
+    "doi": "10.56553/popets-2025-0170",
+    "citation": "Konstantin Fischer, Markus Keil, Annalina Buckmann, M. Angela Sasse. \"If You Want to Encrypt It Really, Really Hardcore...\": User Perceptions of Key Transparency in WhatsApp. Proceedings on Privacy Enhancing Technologies, 2025, pp. 1039-1054.",
+    "catalogId": "CL12704",
+    "checkedUtc": "2026-12-21",
+    "label": "User understanding of transparency",
+    "note": "The empirical paper on how users interpret key-transparency assurances."
+  },
+  {
+    "doi": "10.17487/RFC6962",
+    "citation": "B. Laurie, A. Langley, E. Kasper. Certificate Transparency. RFC 6962, 2013.",
+    "catalogId": "CL30825",
+    "checkedUtc": "2026-12-21",
+    "label": "Append-only log reference",
+    "note": "The original Certificate Transparency protocol reference for the Merkle-log comparison."
+  }
+]
