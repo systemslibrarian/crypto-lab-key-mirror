@@ -80,11 +80,47 @@ test('two authorized active device keys are recognized in the published history'
     await expect(row).toContainText('publication established');
   }
   await expect(panel).toContainText('All checked bindings in this view have recognized keys');
-  await expect(panel).toContainText('Their active status comes from the local record.');
+  await expect(panel).toContainText('The independent authorization record marks both devices active.');
   await expect(panel).not.toContainText('INVESTIGATE');
   const audit = await new AxeBuilder({ page }).include('[aria-labelledby="monitor-h"]')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   expect(audit.violations).toEqual([]);
+});
+
+test('the device audit requires verified inclusion before claiming publication', async ({ page }) => {
+  await page.goto('./');
+  const panel = page.getByRole('region', { name: /Monitoring/ });
+  const devices = panel.getByRole('button', { name: 'Audit two authorized devices' });
+
+  await page.evaluate(() => {
+    const digest = crypto.subtle.digest.bind(crypto.subtle);
+    const parentHashes = new Map<string, number>();
+    crypto.subtle.digest = (algorithm, data) => {
+      const input = ArrayBuffer.isView(data)
+        ? new Uint8Array(data.buffer, data.byteOffset, data.byteLength)
+        : new Uint8Array(data);
+      if (input.length === 65 && input[0] === 1) {
+        // The signed head and both verifiers hash the same parent input in this fixture.
+        const parent = input.join(',');
+        const count = (parentHashes.get(parent) ?? 0) + 1;
+        parentHashes.set(parent, count);
+        if (count === 3) {
+          crypto.subtle.digest = digest;
+          return Promise.resolve(new Uint8Array(32).buffer);
+        }
+      }
+      return digest(algorithm, data);
+    };
+  });
+  await devices.press('Enter');
+  const status = panel.getByRole('status');
+  await expect(status).toContainText('AUDIT INCONCLUSIVE');
+  await expect(status).toContainText('Verified inclusion: 1 of 2 Bob bindings.');
+  const rows = panel.getByRole('listitem');
+  await expect(rows.nth(0)).toContainText('publication established');
+  await expect(rows.nth(1)).toContainText('unverified binding');
+  await expect(rows.nth(1)).not.toContainText('publication established');
+  await expect(panel).toContainText('A verified inclusion proof establishes publication for that binding under the authenticated head.');
 });
 
 test('an unavailable inclusion proof retires the previous successful audit', async ({ page }) => {

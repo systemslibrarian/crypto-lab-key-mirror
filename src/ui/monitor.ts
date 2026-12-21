@@ -125,7 +125,7 @@ export function mountMonitor(container: HTMLElement): void {
         el('p', { className: 'note' }, 'The independent authorization record lists the retired and current key. In this exercise, both entries remain available after rotation. The inclusion proofs show what was published. Authorization comes from the separate record.'),
       );
     } else if (scenario === 'devices') {
-      out.append(el('p', { className: 'note' }, 'The independent authorization record marks both devices active. The log proves each key was published. Their active status comes from the local record.'));
+      out.append(el('p', { className: 'note' }, 'The independent authorization record marks both devices active. A verified inclusion proof establishes publication for that binding under the authenticated head.'));
     }
     out.append(ul);
     if (explanation) out.append(el('p', { className: 'note' }, explanation));
