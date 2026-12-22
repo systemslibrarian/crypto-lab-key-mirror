@@ -18,7 +18,7 @@ export function mountIntro(container: HTMLElement): void {
       el(
         'p',
         { className: 'panel-lede' },
-        'A transparency-enabled client checks that a binding is backed by a cryptographically verifiable directory. Merkle proofs can establish inclusion or append-only growth in one view. To detect different views, clients or auditors need comparable evidence from the affected views and must retain it for later verification.',
+        'Your phone already encrypts messages in this example. Key transparency adds verifiable evidence about the contact’s public key in the directory. Merkle proofs can establish inclusion or append-only growth in one view. To detect different views, clients or auditors need comparable evidence from the affected views and must retain it for later verification.',
       ),
       el(
         'p',
