@@ -92,11 +92,12 @@ export function mountVrf(container: HTMLElement): void {
     nameInput.removeAttribute('aria-invalid');
     nameInput.removeAttribute('aria-describedby');
     lastName = name;
-    const proof = vrfProve(state.vrfSk, utf8ToBytes(name));
+    const usernameBytes = utf8ToBytes(name);
+    const proof = vrfProve(state.vrfSk, usernameBytes);
     lastPi = proof.pi;
     tamperBtn.disabled = false;
 
-    const ver = vrfVerify(vrfPk, utf8ToBytes(name), proof.pi);
+    const ver = vrfVerify(vrfPk, usernameBytes, proof.pi);
     out.append(
       el(
         'dl',
@@ -109,6 +110,10 @@ export function mountVrf(container: HTMLElement): void {
         el('dd', {}, el('code', {}, bytesToHex(proof.beta))),
         el('dt', {}, 'proof π — 80 bytes (Γ ‖ c ‖ s)'),
         el('dd', {}, el('code', {}, bytesToHex(proof.pi))),
+        el('dt', {}, 'Directory VRF public key — 32 bytes'),
+        el('dd', {}, el('code', { id: 'vrf-result-public-key' }, bytesToHex(vrfPk))),
+        el('dt', {}, 'Exact UTF-8 username bytes (hex)'),
+        el('dd', {}, el('code', { id: 'vrf-result-input-bytes' }, bytesToHex(usernameBytes))),
         el('dt', {}, 'try-and-increment counter'),
         el('dd', {}, `hashed to the curve on ctr = ${proof.intermediates.ctr}`),
       ),
