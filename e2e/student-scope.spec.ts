@@ -55,6 +55,15 @@ test('the honest consistency stepper preserves focus and scopes its verdict', as
   await expect(panel.getByRole('status')).toContainText('Ready to reveal');
   await expect(rows).toHaveCount(0);
   await expect(panel.locator('#consistency-result')).toBeEmpty();
+  await panel.getByText('Expert view: the algorithm being stepped', { exact: true }).press('Enter');
+  const inputs = panel.locator('#consistency-inputs');
+  await expect(inputs.locator('dt')).toHaveText(['Old root (6 leaves)', 'New root (7 leaves)', 'Proof node 1', 'Proof node 2', 'Proof node 3']);
+  await expect(inputs.locator('code')).toHaveText([
+    merkleRoot(oldEntries), merkleRoot([...oldEntries, 'grace:key1']),
+    merkleRoot(oldEntries.slice(4)), merkleRoot(['grace:key1']), merkleRoot(oldEntries.slice(0, 4)),
+  ].map(node => node.toString('hex')));
+  await expect(panel.getByRole('columnheader', { name: 'proof node prefix' })).toBeVisible();
+  await expect(panel.locator('#consistency-result')).toBeEmpty();
   await next.press('Enter');
   await expect(next).toBeFocused();
   await expect(rows).toHaveCount(1);
@@ -68,7 +77,6 @@ test('the honest consistency stepper preserves focus and scopes its verdict', as
   await expect(result).toContainText('the first 6 leaves under the new fixture root');
   await expect(result).toContainText(merkleRoot(oldEntries).toString('hex'));
   await expect(result).toContainText(merkleRoot([...oldEntries, 'grace:key1']).toString('hex'));
-  await panel.getByText('Expert view: the algorithm being stepped', { exact: true }).press('Enter');
   await expect(panel).toContainText('start both running hashes with the old root when the old tree size is a power of two');
   await expect(panel).toContainText('Otherwise use the first proof node');
   await expect(panel).toContainText('an instrumented implementation');
@@ -97,6 +105,7 @@ test('the completed honest proof can restart and recover from unavailable hashin
   });
   await restart.press('Enter');
   await expect(panel).toContainText('Could not prepare this proof.');
+  await expect(panel.locator('#consistency-inputs')).toBeEmpty();
   await expect(restart).toBeFocused();
   await expect(restart).toBeEnabled();
   await expect(next).toBeDisabled();

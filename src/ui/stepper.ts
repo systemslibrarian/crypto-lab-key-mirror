@@ -74,6 +74,7 @@ async function buildScenario(which: Scenario): Promise<Prepared> {
 export function mountStepper(container: HTMLElement): void {
   const tableRegion = el('div', { className: 'tracewrap', tabindex: '0', role: 'region', 'aria-label': 'Consistency verification steps' });
   const finalRegion = el('div', { id: 'consistency-result' });
+  const proofInputs = el('div', { id: 'consistency-inputs' });
   const statusLine = liveRegion('note');
 
   const nextBtn = el('button', { className: 'btn btn-primary', id: 'stepper-next', type: 'button' }, 'Next hash step') as HTMLButtonElement;
@@ -91,8 +92,22 @@ export function mountStepper(container: HTMLElement): void {
 
   function renderTable(): void {
     clear(tableRegion);
+    clear(proofInputs);
     rows = [];
     if (!prepared) return;
+    proofInputs.append(
+      el('p', { className: 'note' }, 'Full inputs in hexadecimal. The table uses prefixes of these hashes and the running values.'),
+      el('dl', { className: 'kv' },
+        el('dt', {}, `Old root (${prepared.oldSize} leaves)`),
+        el('dd', {}, el('code', {}, bytesToHex(prepared.oldRoot))),
+        el('dt', {}, `New root (${prepared.newSize} leaves)`),
+        el('dd', {}, el('code', {}, bytesToHex(prepared.newRoot))),
+        ...prepared.proof.flatMap((node, index) => [
+          el('dt', {}, `Proof node ${index + 1}`),
+          el('dd', {}, el('code', {}, bytesToHex(node))),
+        ]),
+      ),
+    );
     const tbody = el('tbody', {});
     prepared.trace.steps.forEach((s, i) => {
       const tr = el(
@@ -119,9 +134,9 @@ export function mountStepper(container: HTMLElement): void {
             {},
             el('th', { scope: 'col' }, 'step'),
             el('th', { scope: 'col' }, 'operation (real SHA-256, H(0x01‖left‖right))'),
-            el('th', { scope: 'col' }, 'proof node'),
-            el('th', { scope: 'col' }, 'fr — accumulates the old root'),
-            el('th', { scope: 'col' }, 'sr — accumulates the new root'),
+            el('th', { scope: 'col' }, 'proof node prefix'),
+            el('th', { scope: 'col' }, 'fr — old root accumulator prefix'),
+            el('th', { scope: 'col' }, 'sr — new root accumulator prefix'),
           ),
         ),
         tbody,
@@ -278,6 +293,7 @@ export function mountStepper(container: HTMLElement): void {
         'details',
         { className: 'expert' },
         el('summary', {}, 'Expert view: the algorithm being stepped'),
+        proofInputs,
         el(
           'p',
           { className: 'note' },
