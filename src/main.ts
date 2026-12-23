@@ -7,6 +7,7 @@ import { mountStepper } from './ui/stepper';
 import { mountVrf } from './ui/vrf';
 import { mountMonitor } from './ui/monitor';
 import { mountScope } from './ui/scope';
+import { mountExhibitStrip } from './ui/strip';
 
 async function boot(): Promise<void> {
   await initState();
@@ -18,6 +19,7 @@ async function boot(): Promise<void> {
   mountVrf(mount);
   mountMonitor(mount);
   mountScope(mount);
+  mountExhibitStrip();
 }
 
 void boot();
