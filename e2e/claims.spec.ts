@@ -358,7 +358,8 @@ test('exhibit 4 — the tree slot the page shows is the one its own beta implies
   await page.goto('.');
   await page.locator('#vrf-derive').click();
 
-  const dd = page.locator('.kv dd code');
+  // Exhibit 3's stepper also shows a .kv list, so read the one in the VRF exhibit.
+  const dd = page.locator('section[aria-labelledby="vrf-h"] .kv dd code');
   const slot = Number(await dd.nth(1).innerText());
   const beta = (await dd.nth(2).innerText()).trim();
   const pi = (await dd.nth(3).innerText()).trim();
