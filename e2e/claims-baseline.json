@@ -1,8 +1,8 @@
 {
-  "capturedFrom": "main @ b54d2a751619 (desktop idle view; the candidate without its bibliography exactly matches the published 6e45806e572b revision after normalization)",
-  "capturedAt": "2026-12-21",
-  "sha256": "7d2d84bca72d3032f168158effe94a0d4542fc2110870e75729ea3788efb1a6f",
-  "length": 12332,
-  "textContentLength": 17839,
+  "capturedFrom": "the Further reading papers commit (desktop idle view, 1280x720 dark; whole page with the eight-entry Further reading and the Related demos block; measured with the spec's own normalization, which reproduces the previous value exactly at 9c3fa18)",
+  "capturedAt": "2026-12-23",
+  "sha256": "4991178daa90e022c76db9a69b28568cdeeee1d1ff62775e41ddacf8754a3772",
+  "length": 15270,
+  "textContentLength": 21262,
   "textContentNote": "textContent hash varies per load (random values of fixed length); its length is pinned instead"
 }

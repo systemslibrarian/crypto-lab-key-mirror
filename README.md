@@ -81,12 +81,6 @@ npm run test:a11y  # axe WCAG 2.1 A/AA gate, dark desktop/380px (needs: npx play
 
 Requires Node 20.19+; CI uses Node 22.
 
-## Related Demos
-
-- [vrf-gate](https://systemslibrarian.github.io/crypto-lab-vrf-gate/) — the full ECVRF construction this lab links to for depth
-- [merkle-proofs](https://systemslibrarian.github.io/crypto-lab-merkle-proofs/) / [merkle-vault](https://systemslibrarian.github.io/crypto-lab-merkle-vault/) / [pki-chain](https://systemslibrarian.github.io/crypto-lab-pki-chain/) — Merkle trees and Certificate Transparency
-- [x3dh-wire](https://systemslibrarian.github.io/crypto-lab-x3dh-wire/) / [ratchet-wire](https://systemslibrarian.github.io/crypto-lab-ratchet-wire/) / [mls-group](https://systemslibrarian.github.io/crypto-lab-mls-group/) — the messaging protocols whose key directories KT audits
-
 ## Build & Verify
 
 - **Vitest regression coverage**, including:
@@ -115,10 +109,30 @@ The classroom directory scans its chronological binding array backward until it 
 
 <!-- BEGIN GENERATED FURTHER READING -->
 
-- **Key-transparency construction.** Melissa Chase, Apoorvaa Deshpande, Esha Ghosh, Harjasleen Malvai. SEEMless: Secure End-to-End Encrypted Messaging with less Trust. Proceedings of the 2019 ACM SIGSAC Conference on Computer and Communications Security, 2019, pp. 1639-1656. [doi:10.1145/3319535.3363202](https://doi.org/10.1145/3319535.3363202). Published construction reference for a directory that supports consistent key lookup.
-- **User understanding of transparency.** Konstantin Fischer, Markus Keil, Annalina Buckmann, M. Angela Sasse. "If You Want to Encrypt It Really, Really Hardcore...": User Perceptions of Key Transparency in WhatsApp. Proceedings on Privacy Enhancing Technologies, 2025, pp. 1039-1054. [doi:10.56553/popets-2025-0170](https://doi.org/10.56553/popets-2025-0170). The empirical paper on how users interpret key-transparency assurances.
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
+- **Fake-key attacks on messaging key servers.** Tarun Kumar Yadav, Devashish Gosain, Amir Herzberg, Daniel Zappala, Kent E. Seamons. Automatic Detection of Fake Key Attacks in Secure Messaging. Proceedings of the 2022 ACM SIGSAC Conference on Computer and Communications Security, 2022, pp. 3019-3032. [doi:10.1145/3548606.3560588](https://doi.org/10.1145/3548606.3560588). Shows that a malicious or hacked messaging server can hand out fake public keys for man-in-the-middle or impersonation attacks, implements those attacks, and compares automatic client-auditing and key-monitoring defenses: the attack of Exhibit 1 and the kind of check Exhibit 5 runs.
 - **Append-only log reference.** B. Laurie, A. Langley, E. Kasper. Certificate Transparency. RFC 6962, 2013. [doi:10.17487/RFC6962](https://doi.org/10.17487/RFC6962). The original Certificate Transparency protocol reference for the Merkle-log comparison.
+- **Gossip to detect split log views.** Laurent Chuat, Paweł Szałachowski, Adrian Perrig, Ben Laurie, Eran Messeri. Efficient Gossip Protocols for Verifying the Consistency of Certificate Logs. 2015 IEEE Conference on Communications and Network Security (CNS), 2015, pp. 415-423. [doi:10.1109/cns.2015.7346853](https://doi.org/10.1109/cns.2015.7346853). Proposes gossip protocols with which clients detect a Certificate Transparency log that behaves inconsistently, the role layer 4 of Exhibit 2 plays when Alice and Carol compare their signed heads.
+- **Original VRF paper.** Silvio Micali, Michael Rabin, Salil Vadhan. Verifiable Random Functions. 40th Annual Symposium on Foundations of Computer Science (FOCS), IEEE, 1999, pp. 120-130. [doi:10.1109/sffcs.1999.814584](https://doi.org/10.1109/sffcs.1999.814584). Defines the verifiable random function, whose keyholder can prove that one output is correct while the outputs at other inputs stay unpredictable; Exhibit 4 publishes such an output as the label for a username.
+- **Zone enumeration and a keyed-hash defense.** Sharon Goldberg, Moni Naor, Dimitrios Papadopoulos, Leonid Reyzin, Sachin Vasant, Asaf Ziv. NSEC5: Provably Preventing DNSSEC Zone Enumeration. Network and Distributed System Security Symposium (NDSS), 2015. [doi:10.14722/ndss.2015.23211](https://doi.org/10.14722/ndss.2015.23211). Explains how a few online DNSSEC queries followed by an offline dictionary attack reveal which names a zone holds, and replaces the NSEC3 hash with an RSA-based keyed hash: the offline-enumeration problem that Exhibit 4's VRF labels address.
+- **Key-transparency construction.** Melissa Chase, Apoorvaa Deshpande, Esha Ghosh, Harjasleen Malvai. SEEMless: Secure End-to-End Encrypted Messaging with less Trust. Proceedings of the 2019 ACM SIGSAC Conference on Computer and Communications Security, 2019, pp. 1639-1656. [doi:10.1145/3319535.3363202](https://doi.org/10.1145/3319535.3363202). Published construction reference for a directory that supports consistent key lookup.
+- **Production key-transparency design.** Harjasleen Malvai, Lefteris Kokoris-Kogias, Alberto Sonnino, Esha Ghosh, Ercan Ozturk, Kevin Lewi, Sean Lawlor. Parakeet: Practical Key Transparency for End-to-End Encrypted Messaging. Network and Distributed System Security Symposium (NDSS), 2023. [doi:10.14722/ndss.2023.24545](https://doi.org/10.14722/ndss.2023.24545). Describes a production-grade key-transparency system: a privacy-preserving commitment to the username-to-key store, a consensusless protocol that distributes consistent commitments to users, and compaction for a log that keeps growing; the page's scope notes compare its read protocol with this classroom directory.
+- **User understanding of transparency.** Konstantin Fischer, Markus Keil, Annalina Buckmann, M. Angela Sasse. "If You Want to Encrypt It Really, Really Hardcore...": User Perceptions of Key Transparency in WhatsApp. Proceedings on Privacy Enhancing Technologies, 2025, pp. 1039-1054. [doi:10.56553/popets-2025-0170](https://doi.org/10.56553/popets-2025-0170). The empirical paper on how users interpret key-transparency assurances.
 
 <!-- END GENERATED FURTHER READING -->
 
 The page and this list share `src/reading.json`. Run `npm run reading:write` in the application directory after editing it; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.
+
+## Related demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [Merkle Proofs](https://systemslibrarian.github.io/crypto-lab-merkle-proofs/)
+- [VRF Gate](https://systemslibrarian.github.io/crypto-lab-vrf-gate/)
+- [PKI Chain](https://systemslibrarian.github.io/crypto-lab-pki-chain/)
+- [X3DH Wire](https://systemslibrarian.github.io/crypto-lab-x3dh-wire/)
+- [Merkle Vault](https://systemslibrarian.github.io/crypto-lab-merkle-vault/)
+- [MLS Group](https://systemslibrarian.github.io/crypto-lab-mls-group/)
+
+<!-- END GENERATED RELATED DEMOS -->

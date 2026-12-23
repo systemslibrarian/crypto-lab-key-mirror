@@ -71,6 +71,110 @@
       "catalogId": "CL30825",
       "catalogRowAtCheck": 57152,
       "citation": "B. Laurie, A. Langley, E. Kasper. Certificate Transparency. RFC 6962, 2013."
+    },
+    {
+      "doi": "10.1145/3548606.3560588",
+      "title": "Automatic Detection of Fake Key Attacks in Secure Messaging",
+      "authors": [
+        "Tarun Kumar Yadav",
+        "Devashish Gosain",
+        "Amir Herzberg",
+        "Daniel Zappala",
+        "Kent E. Seamons"
+      ],
+      "year": 2022,
+      "publisher": "ACM",
+      "venue": "Proceedings of the 2022 ACM SIGSAC Conference on Computer and Communications Security",
+      "pages": "3019-3032",
+      "catalogId": "ARX-2210.09940v1",
+      "catalogYearAtCheck": 2022,
+      "editionNote": "Cites the CCS 2022 publication. The catalog row carries the arXiv DOI 10.48550/arxiv.2210.09940; OpenAlex resolves that DOI to this published version, with the same title, year and first author.",
+      "citation": "Tarun Kumar Yadav, Devashish Gosain, Amir Herzberg, Daniel Zappala, Kent E. Seamons. Automatic Detection of Fake Key Attacks in Secure Messaging. Proceedings of the 2022 ACM SIGSAC Conference on Computer and Communications Security, 2022, pp. 3019-3032.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/3548606.3560588"
+    },
+    {
+      "doi": "10.1109/cns.2015.7346853",
+      "title": "Efficient Gossip Protocols for Verifying the Consistency of Certificate Logs",
+      "authors": [
+        "Laurent Chuat",
+        "Paweł Szałachowski",
+        "Adrian Perrig",
+        "Ben Laurie",
+        "Eran Messeri"
+      ],
+      "year": 2015,
+      "publisher": "IEEE",
+      "venue": "2015 IEEE Conference on Communications and Network Security (CNS)",
+      "pages": "415-423",
+      "catalogId": "CL31576",
+      "catalogYearAtCheck": 2015,
+      "editionNote": "The catalog row has no DOI; OpenAlex gives this DOI for the same title, year and first author.",
+      "citation": "Laurent Chuat, Paweł Szałachowski, Adrian Perrig, Ben Laurie, Eran Messeri. Efficient Gossip Protocols for Verifying the Consistency of Certificate Logs. 2015 IEEE Conference on Communications and Network Security (CNS), 2015, pp. 415-423.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/cns.2015.7346853"
+    },
+    {
+      "doi": "10.1109/sffcs.1999.814584",
+      "title": "Verifiable Random Functions",
+      "authors": [
+        "Silvio Micali",
+        "Michael Rabin",
+        "Salil Vadhan"
+      ],
+      "year": 1999,
+      "publisher": "IEEE",
+      "venue": "40th Annual Symposium on Foundations of Computer Science (FOCS)",
+      "pages": "120-130",
+      "catalogId": "CL23618",
+      "catalogYearAtCheck": 1999,
+      "editionNote": "OpenAlex gives publication_year 2003 (the proceedings' online date) for the 40th FOCS proceedings; the DOI and the catalog give the conference year 1999. Title and first author match the catalog row.",
+      "citation": "Silvio Micali, Michael Rabin, Salil Vadhan. Verifiable Random Functions. 40th Annual Symposium on Foundations of Computer Science (FOCS), IEEE, 1999, pp. 120-130.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/sffcs.1999.814584"
+    },
+    {
+      "doi": "10.14722/ndss.2015.23211",
+      "title": "NSEC5: Provably Preventing DNSSEC Zone Enumeration",
+      "authors": [
+        "Sharon Goldberg",
+        "Moni Naor",
+        "Dimitrios Papadopoulos",
+        "Leonid Reyzin",
+        "Sachin Vasant",
+        "Asaf Ziv"
+      ],
+      "year": 2015,
+      "publisher": "Internet Society",
+      "venue": "Network and Distributed System Security Symposium (NDSS)",
+      "catalogId": "CL9755",
+      "catalogYearAtCheck": 2014,
+      "editionNote": "Cites the NDSS 2015 publication. The catalog year 2014 is the IACR ePrint preprint; the note keeps to the preprint abstract that OpenAlex holds, as the NDSS record's abstract is cut short.",
+      "citation": "Sharon Goldberg, Moni Naor, Dimitrios Papadopoulos, Leonid Reyzin, Sachin Vasant, Asaf Ziv. NSEC5: Provably Preventing DNSSEC Zone Enumeration. Network and Distributed System Security Symposium (NDSS), 2015.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.14722/ndss.2015.23211"
+    },
+    {
+      "doi": "10.14722/ndss.2023.24545",
+      "title": "Parakeet: Practical Key Transparency for End-to-End Encrypted Messaging",
+      "authors": [
+        "Harjasleen Malvai",
+        "Lefteris Kokoris-Kogias",
+        "Alberto Sonnino",
+        "Esha Ghosh",
+        "Ercan Ozturk",
+        "Kevin Lewi",
+        "Sean Lawlor"
+      ],
+      "year": 2023,
+      "publisher": "Internet Society",
+      "venue": "Network and Distributed System Security Symposium (NDSS)",
+      "catalogId": "CL315",
+      "catalogYearAtCheck": 2023,
+      "editionNote": "The catalog row has no DOI; OpenAlex gives this DOI for the same title, year and first author.",
+      "citation": "Harjasleen Malvai, Lefteris Kokoris-Kogias, Alberto Sonnino, Esha Ghosh, Ercan Ozturk, Kevin Lewi, Sean Lawlor. Parakeet: Practical Key Transparency for End-to-End Encrypted Messaging. Network and Distributed System Security Symposium (NDSS), 2023.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.14722/ndss.2023.24545"
     }
   ]
 }
