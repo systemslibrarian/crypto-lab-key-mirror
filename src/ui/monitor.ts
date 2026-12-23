@@ -4,7 +4,7 @@
 
 import { bytesToHex } from '../core/bytes';
 import { monitorOwnBindings, verifySignedHead } from '../directory/client';
-import { bindingLeaf, KeyDirectory } from '../directory/server';
+import { bindingLeaf, KeyDirectory, sthMessage } from '../directory/server';
 import { generateKeyPair } from '../e2ee/box';
 import { verifyInclusion } from '../merkle/verify';
 import { clear, el, liveRegion, short, verdictChip } from './dom';
@@ -56,7 +56,7 @@ export function mountMonitor(container: HTMLElement): void {
     }
 
     const ul = el('ul', { className: 'checklist' });
-    let verifiedBindings = 0;
+    const verifiedProofs: { leafIndex: number; leafHex: string; proofHex: string[] }[] = [];
     for (const f of findings) {
       if (scenario === 'unavailable' && f.index === 1) {
         ul.append(
@@ -70,15 +70,16 @@ export function mountMonitor(container: HTMLElement): void {
         continue;
       }
       const leafProof = await dir.inclusionProofFor(view, f.index);
-      const included = await verifyInclusion(
-        bindingLeaf(bindings[f.index]),
-        f.index,
-        sth.size,
-        leafProof,
-        sth.root,
-      );
+      const leaf = bindingLeaf(bindings[f.index]);
+      const included = await verifyInclusion(leaf, f.index, sth.size, leafProof, sth.root);
       if (version !== auditVersion) return;
-      if (included) verifiedBindings++;
+      if (included) {
+        verifiedProofs.push({
+          leafIndex: f.index,
+          leafHex: bytesToHex(leaf),
+          proofHex: leafProof.map(bytesToHex),
+        });
+      }
       const record = included ? authorization.get(f.keyHex) : undefined;
       ul.append(
         el(
@@ -99,6 +100,7 @@ export function mountMonitor(container: HTMLElement): void {
       );
     }
 
+    const verifiedBindings = verifiedProofs.length;
     const unfamiliar = findings.filter((f) => !f.recognized);
     let verdict: HTMLElement;
     let explanation: string | undefined;
@@ -129,6 +131,30 @@ export function mountMonitor(container: HTMLElement): void {
     }
     out.append(ul);
     if (explanation) out.append(el('p', { className: 'note' }, explanation));
+    if (verifiedBindings > 0) {
+      const evidence = {
+        format: 'key-mirror/classroom-publication/v1',
+        directoryPublicKeyHex: bytesToHex(dir.signingPk),
+        treeHead: {
+          epoch: sth.epoch,
+          size: sth.size,
+          rootHex: bytesToHex(sth.root),
+          signatureHex: bytesToHex(sth.signature),
+          signedMessageHex: bytesToHex(sthMessage(sth.epoch, sth.size, sth.root)),
+        },
+        suppliedBindingCount: findings.length,
+        verifiedProofs,
+      };
+      const json = JSON.stringify(evidence, null, 2);
+      out.append(
+        el('p', { className: 'note' }, `This classroom file contains ${verifiedBindings} of ${findings.length} binding proofs. It shows publication under the supplied head. A verifier needs a trusted directory key. Device authorization, freshness, and completeness require separate evidence.`),
+        el('a', {
+          className: 'btn',
+          href: `data:application/json;charset=utf-8,${encodeURIComponent(json)}`,
+          download: 'key-mirror-publication.json',
+        }, 'Download verified publication evidence'),
+      );
+    }
     status.replaceChildren(verdict, coverage);
   }
 

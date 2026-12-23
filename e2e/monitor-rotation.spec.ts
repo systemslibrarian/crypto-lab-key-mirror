@@ -1,5 +1,63 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { createHash, createPublicKey, verify } from 'node:crypto';
+
+test('monitor exports independently verifiable publication evidence from the current audit', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./');
+  const panel = page.getByRole('region', { name: /Monitoring/ });
+  const evidence = panel.getByRole('link', { name: 'Download verified publication evidence' });
+  const devices = panel.getByRole('button', { name: 'Audit two authorized devices' });
+  await expect(evidence).toHaveCount(0);
+  await devices.press('Enter');
+  await expect(evidence).toHaveAttribute('download', 'key-mirror-publication.json');
+  await expect(devices).toBeFocused();
+
+  const download = page.waitForEvent('download');
+  await evidence.press('Enter');
+  const stream = await (await download).createReadStream();
+  const chunks: Buffer[] = [];
+  for await (const chunk of stream) chunks.push(Buffer.from(chunk));
+  const data = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+  expect(data.format).toBe('key-mirror/classroom-publication/v1');
+  expect(data.suppliedBindingCount).toBe(2);
+  expect(data.treeHead.size).toBe(2);
+  const publicKey = createPublicKey({
+    key: Buffer.concat([Buffer.from('302a300506032b6570032100', 'hex'), Buffer.from(data.directoryPublicKeyHex, 'hex')]),
+    format: 'der',
+    type: 'spki',
+  });
+  const fields = Buffer.alloc(16);
+  fields.writeBigUInt64LE(BigInt(data.treeHead.epoch));
+  fields.writeBigUInt64LE(BigInt(data.treeHead.size), 8);
+  const root = Buffer.from(data.treeHead.rootHex, 'hex');
+  const message = Buffer.concat([Buffer.from('key-mirror/sth/v1'), fields, root]);
+  expect(message.toString('hex')).toBe(data.treeHead.signedMessageHex);
+  expect(verify(null, message, publicKey, Buffer.from(data.treeHead.signatureHex, 'hex'))).toBe(true);
+
+  expect(data.verifiedProofs.map((proof: { leafIndex: number }) => proof.leafIndex)).toEqual([0, 1]);
+  const leafHashes = data.verifiedProofs.map((row: { leafHex: string }) => {
+    const leaf = Buffer.from(row.leafHex, 'hex');
+    expect(leaf.length).toBe(44);
+    expect(leaf.subarray(0, 4)).toEqual(Buffer.from([98, 111, 98, 0]));
+    return createHash('sha256').update(Buffer.from([0])).update(leaf).digest();
+  });
+  expect(createHash('sha256').update(Buffer.from([1])).update(leafHashes[0]).update(leafHashes[1]).digest()).toEqual(root);
+  expect(data.verifiedProofs[0].proofHex).toEqual([leafHashes[1].toString('hex')]);
+  expect(data.verifiedProofs[1].proofHex).toEqual([leafHashes[0].toString('hex')]);
+  expect(Object.keys(data)).toEqual(['format', 'directoryPublicKeyHex', 'treeHead', 'suppliedBindingCount', 'verifiedProofs']);
+
+  await panel.getByRole('button', { name: 'Audit with one proof unavailable' }).press('Enter');
+  await expect(panel.getByRole('status')).toContainText('AUDIT INCONCLUSIVE');
+  const href = await evidence.getAttribute('href');
+  const partial = JSON.parse(decodeURIComponent(href!.split(',')[1]));
+  expect(partial.suppliedBindingCount).toBe(2);
+  expect(partial.verifiedProofs.map((proof: { leafIndex: number }) => proof.leafIndex)).toEqual([0]);
+  expect(partial.directoryPublicKeyHex).not.toBe(data.directoryPublicKeyHex);
+  const scan = await new AxeBuilder({ page }).include('[aria-labelledby="monitor-h"]')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
 
 test('authorized rotation recognizes both keys in a separate verified history', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
