@@ -272,7 +272,7 @@ export function mountStepper(container: HTMLElement): void {
     el(
       'section',
       { className: 'panel', 'aria-labelledby': 'stepper-h' },
-      el('h2', { id: 'stepper-h' }, '3 · Consistency proofs, byte by byte'),
+      el('h2', { id: 'stepper-h', tabindex: '-1' }, '3 · Consistency proofs, byte by byte'),
       el(
         'p',
         { className: 'panel-lede' },

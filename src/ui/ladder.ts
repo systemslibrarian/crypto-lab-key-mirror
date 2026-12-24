@@ -243,7 +243,7 @@ export function mountLadder(container: HTMLElement): void {
     el(
       'section',
       { className: 'panel', 'aria-labelledby': 'ladder-h' },
-      el('h2', { id: 'ladder-h' }, '2 · The defense — each layer earned by the attack it fails to stop'),
+      el('h2', { id: 'ladder-h', tabindex: '-1' }, '2 · The defense — each layer earned by the attack it fails to stop'),
       el(
         'p',
         { className: 'panel-lede' },

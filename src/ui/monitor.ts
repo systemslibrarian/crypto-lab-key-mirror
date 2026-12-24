@@ -178,7 +178,7 @@ export function mountMonitor(container: HTMLElement): void {
     el(
       'section',
       { className: 'panel', 'aria-labelledby': 'monitor-h' },
-      el('h2', { id: 'monitor-h' }, '5 · Monitoring — check the available key history'),
+      el('h2', { id: 'monitor-h', tabindex: '-1' }, '5 · Monitoring — check the available key history'),
       el(
         'p',
         { className: 'panel-lede' },

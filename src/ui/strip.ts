@@ -10,12 +10,14 @@ export function mountExhibitStrip(root: ParentNode = document): void {
   if (links.length === 0) return;
 
   const update = (): void => {
-    const bar = document.querySelector('.cl-topbar');
-    const line = (bar ? bar.getBoundingClientRect().bottom : 0) + 56;
+    const padding = Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
     let current: HTMLAnchorElement | null = null;
     for (const link of links) {
       const target = document.getElementById(link.hash.slice(1));
-      if (target && target.getBoundingClientRect().top <= line) current = link;
+      if (!target) continue;
+      const margin = Number.parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+      // Allow a few pixels for a heading that has just landed after a jump.
+      if (target.getBoundingClientRect().top <= padding + margin + 8) current = link;
     }
     for (const link of links) {
       if (link === current) link.setAttribute('aria-current', 'true');

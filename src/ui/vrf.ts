@@ -177,7 +177,7 @@ export function mountVrf(container: HTMLElement): void {
     el(
       'section',
       { className: 'panel', 'aria-labelledby': 'vrf-h' },
-      el('h2', { id: 'vrf-h' }, '4 · Label privacy against offline enumeration'),
+      el('h2', { id: 'vrf-h', tabindex: '-1' }, '4 · Label privacy against offline enumeration'),
       el(
         'p',
         { className: 'panel-lede' },
