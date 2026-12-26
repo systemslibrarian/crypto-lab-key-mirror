@@ -17,7 +17,7 @@ This demo runs that attack first, against real crypto, then rebuilds the defense
 
 Security model: the **directory server is the adversary**. Clients check signatures, inclusion and consistency at the selected defense layer. The gossip exhibit compares two authenticated views, and the separate monitoring exhibit checks the available history for a label. [KEYTRANS Architecture §4](https://datatracker.ietf.org/doc/html/draft-ietf-keytrans-architecture-13#section-4) describes additional duties and deployment models, including follow-up checks for recently observed versions in contact monitoring and signed attestations with a configured maximum lag in third-party auditing. Transparency is **detection, not prevention** — the demo says so in-page, because the attacker really does read the messages sent before detection.
 
-**Not production crypto — a teaching demo.** Key material is generated per page load and lives only in memory; nothing leaves the browser.
+**Not production crypto — a teaching demo.** The lesson generates example keys on each page load. Private keys stay in page memory. In Monitoring, you can save a JSON file with the classroom username and public-key bindings, their inclusion proofs, and the signed tree head.
 
 ## Exhibits
 

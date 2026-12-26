@@ -11,6 +11,7 @@ test('monitor exports independently verifiable publication evidence from the cur
   await expect(evidence).toHaveCount(0);
   await devices.press('Enter');
   await expect(evidence).toHaveAttribute('download', 'key-mirror-publication.json');
+  await expect(evidence).toHaveAccessibleDescription(/JSON file.*username and public-key bindings.*Private keys stay in page memory/);
   await expect(devices).toBeFocused();
 
   const download = page.waitForEvent('download');

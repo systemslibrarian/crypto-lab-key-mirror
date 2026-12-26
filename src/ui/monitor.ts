@@ -148,10 +148,13 @@ export function mountMonitor(container: HTMLElement): void {
       const json = JSON.stringify(evidence, null, 2);
       out.append(
         el('p', { className: 'note' }, `This classroom file contains ${verifiedBindings} of ${findings.length} binding proofs. It shows publication under the supplied head. A verifier needs a trusted directory key. Device authorization, freshness, and completeness require separate evidence.`),
+        el('p', { className: 'note', id: 'monitor-download-contents' },
+          'The JSON file can stay on your device after you close the page. It includes the classroom username and public-key bindings, their inclusion proofs, and the signed tree head. Private keys stay in page memory.'),
         el('a', {
           className: 'btn',
           href: `data:application/json;charset=utf-8,${encodeURIComponent(json)}`,
           download: 'key-mirror-publication.json',
+          'aria-describedby': 'monitor-download-contents',
         }, 'Download verified publication evidence'),
       );
     }
