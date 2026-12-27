@@ -77,7 +77,7 @@ export function mountStepper(container: HTMLElement): void {
   const proofInputs = el('div', { id: 'consistency-inputs' });
   const statusLine = liveRegion('note');
 
-  const nextBtn = el('button', { className: 'btn btn-primary', id: 'stepper-next', type: 'button' }, 'Next hash step') as HTMLButtonElement;
+  const nextBtn = el('button', { className: 'btn btn-primary', id: 'stepper-next', type: 'button' }, 'Next verification step') as HTMLButtonElement;
   const allBtn = el('button', { className: 'btn', id: 'stepper-all', type: 'button' }, 'Run all steps') as HTMLButtonElement;
 
   const restartBtn = el('button', { className: 'btn', type: 'button' }, 'Restart honest example') as HTMLButtonElement;
@@ -133,7 +133,7 @@ export function mountStepper(container: HTMLElement): void {
             'tr',
             {},
             el('th', { scope: 'col' }, 'step'),
-            el('th', { scope: 'col' }, 'operation (real SHA-256, H(0x01‖left‖right))'),
+            el('th', { scope: 'col' }, 'verification operation'),
             el('th', { scope: 'col' }, 'proof node prefix'),
             el('th', { scope: 'col' }, 'fr — old root accumulator prefix'),
             el('th', { scope: 'col' }, 'sr — new root accumulator prefix'),
@@ -276,7 +276,7 @@ export function mountStepper(container: HTMLElement): void {
       el(
         'p',
         { className: 'panel-lede' },
-        'A consistency proof checks that the leaves committed to by the previous root form the beginning of the leaf sequence committed to by the returned root. This stepper compares fixture roots and does not check head signatures. Use Next hash step to reveal one row at a time before the final byte-for-byte comparison.',
+        'A consistency proof checks that the leaves committed to by the previous root form the beginning of the leaf sequence committed to by the returned root. This stepper compares fixture roots and does not check head signatures. Use Next verification step to reveal one row at a time. The first copies a starting hash. Later rows combine nodes with SHA-256 before the final byte-for-byte comparison. Proof node numbers match the expert list.',
       ),
       el(
         'fieldset',

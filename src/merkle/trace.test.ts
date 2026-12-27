@@ -24,6 +24,15 @@ describe('traceConsistency mirrors verifyConsistency', () => {
         const real = await verifyConsistency(m, oldRoot, n, newRoot, proof);
         expect(trace.valid, `${m} -> ${n}`).toBe(real);
         expect(trace.valid).toBe(true);
+        if (m < n) {
+          const [seed, ...combinations] = trace.steps;
+          expect(seed?.description).toContain('without hashing');
+          combinations.forEach((step, index) => {
+            const proofNodeIndex = trace.prepended ? index : index + 1;
+            expect(step.description).toMatch(new RegExp(`^Proof node ${proofNodeIndex + 1} `));
+            expect(step.node).toEqual(proof[proofNodeIndex]);
+          });
+        }
       }
     }
   });

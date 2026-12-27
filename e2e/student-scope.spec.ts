@@ -49,7 +49,7 @@ test('the honest consistency stepper preserves focus and scopes its verdict', as
   const panel = page.locator('section[aria-labelledby="stepper-h"]');
   await expect(panel).toContainText('form the beginning of the leaf sequence committed to by the returned root');
   const run = panel.getByRole('button', { name: 'Run all steps' });
-  const next = panel.getByRole('button', { name: 'Next hash step' });
+  const next = panel.getByRole('button', { name: 'Next verification step' });
   const rows = panel.locator('.trace-table tbody tr:visible');
   await expect(next).toBeEnabled();
   await expect(panel.getByRole('status')).toContainText('Ready to reveal');
@@ -67,9 +67,13 @@ test('the honest consistency stepper preserves focus and scopes its verdict', as
   await next.press('Enter');
   await expect(next).toBeFocused();
   await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toContainText('Copy proof node 1 into both accumulators without hashing.');
+  await expect(rows.first().locator('code').first()).toContainText(merkleRoot(oldEntries.slice(4)).toString('hex').slice(0, 16));
   await expect(panel.getByText(/Step 1 of \d+ revealed/)).toBeVisible();
   await expect(panel.locator('#consistency-result')).toBeEmpty();
   await run.press('Enter');
+  await expect(rows.nth(1)).toContainText('Proof node 2');
+  await expect(rows.nth(2)).toContainText('Proof node 3');
   const result = panel.locator('#consistency-result');
   await expect(result.locator('#consistency-verdict')).toBeFocused();
   await expect(result).not.toHaveAttribute('aria-live');
@@ -90,7 +94,7 @@ test('the completed honest proof can restart and recover from unavailable hashin
   await page.goto('./');
   const panel = page.locator('section[aria-labelledby="stepper-h"]');
   const run = panel.getByRole('button', { name: 'Run all steps' });
-  const next = panel.getByRole('button', { name: 'Next hash step' });
+  const next = panel.getByRole('button', { name: 'Next verification step' });
   const restart = panel.getByRole('button', { name: 'Restart honest example' });
   const result = panel.locator('#consistency-result');
   await expect(run).toBeEnabled();

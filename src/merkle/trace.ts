@@ -89,8 +89,8 @@ export async function traceConsistency(
     {
       kind: 'seed',
       description: prepended
-        ? `old size ${oldSize} is a power of two — seed both running hashes with the OLD ROOT itself`
-        : `seed both running hashes with proof node 0 (the node that anchors the old tree's right edge)`,
+        ? `Old size ${oldSize} is a power of two. Copy the old root into both accumulators without hashing.`
+        : 'Copy proof node 1 into both accumulators without hashing.',
       fn,
       sn,
       node: path[0],
@@ -101,13 +101,14 @@ export async function traceConsistency(
 
   for (let i = 1; i < path.length; i++) {
     const c = path[i];
+    const proofNode = prepended ? i : i + 1;
     if (sn === 0) return { ...fail('proof longer than the tree allows', steps) };
     if (fn % 2 === 1 || fn === sn) {
       fr = await nodeHash(c, fr);
       sr = await nodeHash(c, sr);
       steps.push({
         kind: 'combine-left',
-        description: `node ${i} sits LEFT of both trees' running hashes: fr = H(0x01‖node‖fr), sr = H(0x01‖node‖sr)`,
+        description: `Proof node ${proofNode} sits LEFT of both trees' running hashes: fr = H(0x01‖node‖fr), sr = H(0x01‖node‖sr)`,
         fn,
         sn,
         node: c,
@@ -122,7 +123,7 @@ export async function traceConsistency(
       sr = await nodeHash(sr, c);
       steps.push({
         kind: 'combine-right',
-        description: `node ${i} exists only in the NEW tree: sr = H(0x01‖sr‖node); fr unchanged`,
+        description: `Proof node ${proofNode} is combined only into the NEW accumulator: sr = H(0x01‖sr‖node); fr unchanged`,
         fn,
         sn,
         node: c,
