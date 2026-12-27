@@ -1,8 +1,8 @@
 {
-  "capturedFrom": "the shared-layout commit (desktop idle view, 1280x720 dark; whole page with the exhibit strip, the eight-entry Further reading, Related demos and the verse; measured with the spec's own normalization, which reproduces the 2026-12-21 value exactly at 9c3fa18)",
-  "capturedAt": "2026-12-23",
-  "sha256": "28590c36cf0f9b08be05c9908e690b1ecbfb8ca074070cf717c9cc284f0956e2",
-  "length": 15349,
-  "textContentLength": 21341,
+  "capturedFrom": "main @ 14f7f58, the reviewed proof step labels commit (desktop idle view, 1280x720 dark; every difference from the shared-layout capture is 14f7f58's page copy: the 'Next verification step' button, the 'verification operation' column header, the expanded stepper lede and the proof step row labels; measured with the spec's own normalization, which reproduces the previous value exactly at its parent e717d44: sha256 28590c36cf0f9b08be05c9908e690b1ecbfb8ca074070cf717c9cc284f0956e2, length 15349, textContentLength 21341, captured 2026-12-23)",
+  "capturedAt": "2026-12-27",
+  "sha256": "c44611d456bc0b02f3013729fd37161156ae3cdfb8adf363cd22da64474b2f51",
+  "length": 15458,
+  "textContentLength": 21441,
   "textContentNote": "textContent hash varies per load (random values of fixed length); its length is pinned instead"
 }
