@@ -63,7 +63,7 @@ test('exhibit 1 — honest directory: one ledger, one key, CONSISTENT verdict', 
   await runAttack(page, { malicious: false, tamper: false });
 
   // One ledger only, and the page says so.
-  await expect(page.locator('.ledger')).toHaveCount(1);
+  await expect(page.locator('.ledger:not(#challenge *)')).toHaveCount(1);
   await expect(page.locator('.ledger h3')).toHaveText('The directory’s ledger (one for everyone)');
   await expect(page.locator('.row-lie')).toHaveCount(0);
 
@@ -83,7 +83,7 @@ test('exhibit 1 — malicious directory: two ledgers, two roots, two answers, IN
   await runAttack(page, { malicious: true, tamper: false });
 
   // Two ledgers, and their Merkle roots are genuinely different (the fork).
-  await expect(page.locator('.ledger')).toHaveCount(2);
+  await expect(page.locator('.ledger:not(#challenge *)')).toHaveCount(2);
   const roots = await page.locator('.ledger-root').allInnerTexts();
   expect(roots).toHaveLength(2);
   expect(roots[0]).not.toBe(roots[1]);
