@@ -50,7 +50,10 @@ test('monitor exports independently verifiable publication evidence from the cur
 
   await panel.getByRole('button', { name: 'Audit with one proof unavailable' }).press('Enter');
   await expect(panel.getByRole('status')).toContainText('AUDIT INCONCLUSIVE');
-  const href = await evidence.getAttribute('href');
+  await expect(evidence).toHaveCount(0);
+  const partialEvidence = panel.getByRole('link', { name: 'Download verified evidence for 1 of 2 bindings' });
+  await expect(partialEvidence).toHaveAccessibleDescription(/trusted directory key.*authorization, freshness, and completeness require separate evidence/);
+  const href = await partialEvidence.getAttribute('href');
   const partial = JSON.parse(decodeURIComponent(href!.split(',')[1]));
   expect(partial.suppliedBindingCount).toBe(2);
   expect(partial.verifiedProofs.map((proof: { leafIndex: number }) => proof.leafIndex)).toEqual([0]);
