@@ -548,6 +548,11 @@ test.describe('KEYTRANS status note (README, December 2026)', () => {
     await page.goto('./');
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(800);
+    // The Challenge has its own spec. Leave out its callout, its strip entry and its panel.
+    await page.evaluate(() => {
+      document.querySelector('.exhibit-strip a[href="#challenge"]')?.closest('li')?.remove();
+      for (const added of document.querySelectorAll('.challenge-callout, #challenge')) added.remove();
+    });
     const visible = ktNorm(String(await page.evaluate(`document.body.innerText`)));
     const all = ktNorm(String(await page.evaluate(`document.body.textContent`)));
     expect(ktHash('sha256').update(visible).digest('hex')).toBe(baseline.sha256);

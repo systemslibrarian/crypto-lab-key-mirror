@@ -1,0 +1,493 @@
+{
+ "about": "Scenarios with answers worked out by hand. The page and the kit both have to reproduce them.",
+ "cases": [
+  {
+   "why": "The forked directory of the page: both logs have four entries, so gossip proves the lie, with or without a memory. If Carol sees the same lie, no layer notices it. An honest answer gives no alarm. Then one lie for each of the first three layers.",
+   "info": {
+    "cases": [
+     {
+      "case": "L1",
+      "bobs_real_key": "K20",
+      "answer": "bob:K66",
+      "signed_by": "directory",
+      "alice_saw_before": [
+       "alice:K10",
+       "bob:K20",
+       "carol:K30"
+      ],
+      "log_for_alice": [
+       "alice:K10",
+       "bob:K20",
+       "carol:K30",
+       "bob:K66"
+      ],
+      "log_for_carol": [
+       "alice:K10",
+       "bob:K20",
+       "carol:K30",
+       "bob:K20"
+      ]
+     },
+     {
+      "case": "L2",
+      "bobs_real_key": "K20",
+      "answer": "bob:K66",
+      "signed_by": "directory",
+      "alice_saw_before": null,
+      "log_for_alice": [
+       "alice:K10",
+       "bob:K20",
+       "carol:K30",
+       "bob:K66"
+      ],
+      "log_for_carol": [
+       "alice:K10",
+       "bob:K20",
+       "carol:K30",
+       "bob:K20"
+      ]
+     },
+     {
+      "case": "L3",
+      "bobs_real_key": "K20",
+      "answer": "bob:K66",
+      "signed_by": "directory",
+      "alice_saw_before": [
+       "alice:K10",
+       "bob:K20",
+       "carol:K30"
+      ],
+      "log_for_alice": [
+       "alice:K10",
+       "bob:K20",
+       "carol:K30",
+       "bob:K66"
+      ],
+      "log_for_carol": [
+       "alice:K10",
+       "bob:K20",
+       "carol:K30",
+       "bob:K66"
+      ]
+     },
+     {
+      "case": "L4",
+      "bobs_real_key": "K20",
+      "answer": "bob:K20",
+      "signed_by": "directory",
+      "alice_saw_before": [
+       "alice:K10",
+       "bob:K20",
+       "carol:K30"
+      ],
+      "log_for_alice": [
+       "alice:K10",
+       "bob:K20",
+       "carol:K30"
+      ],
+      "log_for_carol": [
+       "alice:K10",
+       "bob:K20",
+       "carol:K30"
+      ]
+     },
+     {
+      "case": "L5",
+      "bobs_real_key": "K20",
+      "answer": "bob:K66",
+      "signed_by": "mallory",
+      "alice_saw_before": [
+       "alice:K10",
+       "bob:K20",
+       "carol:K30"
+      ],
+      "log_for_alice": [
+       "alice:K10",
+       "bob:K20",
+       "carol:K30"
+      ],
+      "log_for_carol": [
+       "alice:K10",
+       "bob:K20",
+       "carol:K30"
+      ]
+     },
+     {
+      "case": "L6",
+      "bobs_real_key": "K20",
+      "answer": "bob:K66",
+      "signed_by": "directory",
+      "alice_saw_before": [
+       "alice:K10",
+       "bob:K20",
+       "carol:K30"
+      ],
+      "log_for_alice": [
+       "alice:K10",
+       "bob:K20",
+       "carol:K30"
+      ],
+      "log_for_carol": [
+       "alice:K10",
+       "bob:K20",
+       "carol:K30"
+      ]
+     },
+     {
+      "case": "L7",
+      "bobs_real_key": "K20",
+      "answer": "bob:K66",
+      "signed_by": "directory",
+      "alice_saw_before": [
+       "alice:K10",
+       "bob:K20",
+       "carol:K30"
+      ],
+      "log_for_alice": [
+       "alice:K10",
+       "bob:K66",
+       "carol:K30"
+      ],
+      "log_for_carol": [
+       "alice:K10",
+       "bob:K20",
+       "carol:K30"
+      ]
+     }
+    ]
+   },
+   "first_alarm": [
+    "gossip",
+    "gossip",
+    "none",
+    "none",
+    "signature",
+    "inclusion",
+    "consistency"
+   ]
+  },
+  {
+   "why": "What the memory of Alice is worth. An inserted, a replaced or a removed entry changes the beginning of the log. Only somebody who remembers the old root notices it. On the first contact it is left to gossip, and gossip needs the same size.",
+   "info": {
+    "cases": [
+     {
+      "case": "L1",
+      "bobs_real_key": "K20",
+      "answer": "bob:K66",
+      "signed_by": "directory",
+      "alice_saw_before": [
+       "alice:K10",
+       "bob:K20",
+       "carol:K30"
+      ],
+      "log_for_alice": [
+       "alice:K10",
+       "bob:K66",
+       "bob:K20",
+       "carol:K30"
+      ],
+      "log_for_carol": [
+       "alice:K10",
+       "bob:K20",
+       "carol:K30",
+       "dana:K40"
+      ]
+     },
+     {
+      "case": "L2",
+      "bobs_real_key": "K20",
+      "answer": "bob:K66",
+      "signed_by": "directory",
+      "alice_saw_before": null,
+      "log_for_alice": [
+       "alice:K10",
+       "bob:K66",
+       "bob:K20",
+       "carol:K30"
+      ],
+      "log_for_carol": [
+       "alice:K10",
+       "bob:K20",
+       "carol:K30",
+       "dana:K40"
+      ]
+     },
+     {
+      "case": "L3",
+      "bobs_real_key": "K20",
+      "answer": "bob:K66",
+      "signed_by": "directory",
+      "alice_saw_before": null,
+      "log_for_alice": [
+       "alice:K10",
+       "bob:K66",
+       "carol:K30"
+      ],
+      "log_for_carol": [
+       "alice:K10",
+       "bob:K20",
+       "carol:K30"
+      ]
+     },
+     {
+      "case": "L4",
+      "bobs_real_key": "K20",
+      "answer": "bob:K66",
+      "signed_by": "directory",
+      "alice_saw_before": [
+       "alice:K10",
+       "bob:K20",
+       "carol:K30"
+      ],
+      "log_for_alice": [
+       "alice:K10",
+       "bob:K20",
+       "bob:K66"
+      ],
+      "log_for_carol": [
+       "alice:K10",
+       "bob:K20",
+       "carol:K30"
+      ]
+     },
+     {
+      "case": "L5",
+      "bobs_real_key": "K20",
+      "answer": "bob:K66",
+      "signed_by": "directory",
+      "alice_saw_before": [
+       "alice:K10",
+       "bob:K20",
+       "carol:K30"
+      ],
+      "log_for_alice": [
+       "alice:K10",
+       "bob:K66"
+      ],
+      "log_for_carol": [
+       "alice:K10",
+       "bob:K20",
+       "carol:K30"
+      ]
+     },
+     {
+      "case": "L6",
+      "bobs_real_key": "K20",
+      "answer": "bob:K66",
+      "signed_by": "directory",
+      "alice_saw_before": null,
+      "log_for_alice": [
+       "alice:K10",
+       "bob:K66"
+      ],
+      "log_for_carol": [
+       "alice:K10",
+       "bob:K20",
+       "carol:K30"
+      ]
+     },
+     {
+      "case": "L7",
+      "bobs_real_key": "K20",
+      "answer": "bob:K66",
+      "signed_by": "directory",
+      "alice_saw_before": [
+       "alice:K10",
+       "bob:K20"
+      ],
+      "log_for_alice": [
+       "alice:K10",
+       "bob:K20",
+       "bob:K66"
+      ],
+      "log_for_carol": [
+       "alice:K10",
+       "bob:K20",
+       "carol:K30"
+      ]
+     }
+    ]
+   },
+   "first_alarm": [
+    "consistency",
+    "gossip",
+    "gossip",
+    "consistency",
+    "consistency",
+    "none",
+    "gossip"
+   ]
+  },
+  {
+   "why": "Gossip cannot compare heads of different sizes. When two layers would notice, the first one counts. An answer that is only in the log for Carol is not included in the log for Alice. The same entries in another order give another root.",
+   "info": {
+    "cases": [
+     {
+      "case": "L1",
+      "bobs_real_key": "K20",
+      "answer": "bob:K66",
+      "signed_by": "directory",
+      "alice_saw_before": [
+       "alice:K10",
+       "bob:K20",
+       "carol:K30"
+      ],
+      "log_for_alice": [
+       "alice:K10",
+       "bob:K20",
+       "carol:K30",
+       "bob:K66"
+      ],
+      "log_for_carol": [
+       "alice:K10",
+       "bob:K20",
+       "carol:K30",
+       "dana:K40",
+       "erin:K50"
+      ]
+     },
+     {
+      "case": "L2",
+      "bobs_real_key": "K20",
+      "answer": "bob:K66",
+      "signed_by": "directory",
+      "alice_saw_before": [
+       "alice:K10",
+       "bob:K20",
+       "carol:K30"
+      ],
+      "log_for_alice": [
+       "alice:K10",
+       "bob:K20",
+       "carol:K30",
+       "bob:K66"
+      ],
+      "log_for_carol": [
+       "alice:K10",
+       "bob:K20",
+       "carol:K30"
+      ]
+     },
+     {
+      "case": "L3",
+      "bobs_real_key": "K20",
+      "answer": "bob:K66",
+      "signed_by": "mallory",
+      "alice_saw_before": [
+       "alice:K10",
+       "bob:K20",
+       "carol:K30"
+      ],
+      "log_for_alice": [
+       "alice:K10",
+       "bob:K66",
+       "carol:K30"
+      ],
+      "log_for_carol": [
+       "alice:K10",
+       "bob:K20",
+       "carol:K30"
+      ]
+     },
+     {
+      "case": "L4",
+      "bobs_real_key": "K20",
+      "answer": "bob:K66",
+      "signed_by": "directory",
+      "alice_saw_before": [
+       "alice:K10",
+       "bob:K20",
+       "carol:K30"
+      ],
+      "log_for_alice": [
+       "alice:K10",
+       "carol:K30",
+       "bob:K20"
+      ],
+      "log_for_carol": [
+       "alice:K10",
+       "bob:K20",
+       "carol:K30"
+      ]
+     },
+     {
+      "case": "L5",
+      "bobs_real_key": "K20",
+      "answer": "bob:K66",
+      "signed_by": "directory",
+      "alice_saw_before": null,
+      "log_for_alice": [
+       "alice:K10",
+       "bob:K20",
+       "carol:K30"
+      ],
+      "log_for_carol": [
+       "alice:K10",
+       "bob:K20",
+       "carol:K30",
+       "bob:K66"
+      ]
+     },
+     {
+      "case": "L6",
+      "bobs_real_key": "K20",
+      "answer": "bob:K66",
+      "signed_by": "directory",
+      "alice_saw_before": [
+       "alice:K10",
+       "bob:K20",
+       "carol:K30"
+      ],
+      "log_for_alice": [
+       "alice:K10",
+       "bob:K20",
+       "carol:K30",
+       "dana:K40",
+       "bob:K66"
+      ],
+      "log_for_carol": [
+       "alice:K10",
+       "bob:K20",
+       "carol:K30",
+       "bob:K66",
+       "dana:K40"
+      ]
+     },
+     {
+      "case": "L7",
+      "bobs_real_key": "K20",
+      "answer": "bob:K20",
+      "signed_by": "directory",
+      "alice_saw_before": [
+       "alice:K10",
+       "bob:K20",
+       "carol:K30"
+      ],
+      "log_for_alice": [
+       "alice:K10",
+       "bob:K20",
+       "carol:K30",
+       "dana:K40"
+      ],
+      "log_for_carol": [
+       "alice:K10",
+       "bob:K20",
+       "carol:K30",
+       "dana:K40",
+       "erin:K50"
+      ]
+     }
+    ]
+   },
+   "first_alarm": [
+    "none",
+    "none",
+    "signature",
+    "inclusion",
+    "inclusion",
+    "gossip",
+    "none"
+   ]
+  }
+ ]
+}

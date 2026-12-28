@@ -82,18 +82,19 @@ body {
 }
 
 /* Scope element defaults to #app so they never fight the shared top bar. */
-#app p { margin: 0.6rem 0; }
-#app h2 { margin: 0 0 0.35rem; font-size: 1.35rem; line-height: 1.25; }
-#app h3 { margin: 0.2rem 0 0.4rem; font-size: 1.02rem; }
-#app h4 { margin: 0.4rem 0 0.2rem; font-size: 0.92rem; }
-#app a { color: var(--accent-text); text-decoration: underline; }
-#app a:hover { text-decoration-thickness: 2px; }
-#app code, #app .mono {
+/* The Challenge panel brings its own text and controls, so these defaults leave it out. */
+#app p:where(:not(#challenge *)) { margin: 0.6rem 0; }
+#app h2:where(:not(#challenge *)) { margin: 0 0 0.35rem; font-size: 1.35rem; line-height: 1.25; }
+#app h3:where(:not(#challenge *)) { margin: 0.2rem 0 0.4rem; font-size: 1.02rem; }
+#app h4:where(:not(#challenge *)) { margin: 0.4rem 0 0.2rem; font-size: 0.92rem; }
+#app a:where(:not(#challenge *)) { color: var(--accent-text); text-decoration: underline; }
+#app a:hover:where(:not(#challenge *)) { text-decoration-thickness: 2px; }
+#app code, #app .mono:where(:not(#challenge *)) {
   font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   font-size: 0.92em;
 }
-#app button { font: inherit; }
-#app :focus-visible {
+#app button:where(:not(#challenge *)) { font: inherit; }
+#app :focus-visible:where(:not(#challenge *)) {
   outline: 2px solid var(--accent-text);
   outline-offset: 2px;
   border-radius: 3px;
@@ -564,6 +565,46 @@ fieldset.layers legend { font-size: 0.78rem; font-weight: 600; color: var(--text
 /* A strip link lands its exhibit's heading here: the sticky top bar plus the
    card's own top padding stay clear above it. */
 #exhibits .panel > h2[id] { scroll-margin-top: 6rem; }
+
+/* The Challenge. The shared panel brings its own stylesheet and reads the --student-* names;
+   they point at this lab's own colours. */
+.cl-hero + .challenge-callout { margin: 1.4rem 0 0; border: 1px solid var(--accent-text); background: var(--surface); }
+.cl-hero + .challenge-callout a { color: var(--accent-text); font-weight: 700; }
+#challenge {
+  --student-accent: var(--accent-text);
+  --student-accent-hover: #7fe3d8;
+  --student-accent-ink: var(--bg);
+  --student-bg: var(--bg);
+  --student-bg-raised: var(--surface-2);
+  --student-surface: var(--surface);
+  --student-surface-2: var(--surface-2);
+  --student-surface-3: #203633;
+  --student-border: var(--control-border);
+  --student-border-strong: #7b9591;
+  --student-text: var(--text);
+  --student-text-dim: #c9dbd8;
+  --student-text-muted: var(--text-dim);
+  --student-neutral: var(--text-dim);
+  --student-neutral-bg: var(--surface-2);
+  --student-ok: var(--ok-text);
+  --student-ok-bg: #0f2f20;
+  --student-ok-ink: var(--text);
+  --student-warning: var(--warn-text);
+  --student-warning-bg: #302610;
+  --student-alarm: var(--alarm-text);
+  --student-alarm-bg: #38201a;
+  --student-alarm-ink: var(--text);
+  --student-mono: ui-monospace, Menlo, Consolas, monospace;
+  --student-display: system-ui, Arial, sans-serif;
+  scroll-margin-top: 5rem;
+  margin: 1.5rem 0;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  border: 1px solid var(--control-border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+#challenge details { padding: .8rem 1rem; }
+#challenge #student-trace { max-height: 20rem; overflow-y: auto; }
 
 /* ---- The end of the page: Further reading, Related demos, the verse ----
    All three sit in #app after <main>, so they share the exhibits' column. */

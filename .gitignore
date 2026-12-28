@@ -6,3 +6,4 @@ playwright-report/
 *.local
 .vectors-tmp/
 chat.md
+__pycache__/

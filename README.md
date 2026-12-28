@@ -27,6 +27,7 @@ Security model: the **directory server is the adversary**. Clients check signatu
    The stepper uses an instrumented verifier tested for agreement with the ordinary verifier on honest size pairs through 16 leaves. Its verdict applies to the two fixture roots.
 4. **Label privacy** — the directory uses its secret VRF key to prove the mapping for a username. Anyone with the username, directory public key and proof can verify the 64-byte output. The display takes its first 24 bits as a teaching slot. The exercise uses the exact UTF-8 of the entered username, including spaces. An empty field produces no proof. A directory client with query access can request a proof for a name. If the proof is shared with others who have the verification key, it can expose a guessable username to offline checking ([RFC 9381 §7.6](https://www.rfc-editor.org/rfc/rfc9381.html#section-7.6)). [KEYTRANS Architecture §8.1](https://datatracker.ietf.org/doc/html/draft-ietf-keytrans-architecture-13#section-8.1) explains that a valid lookup proof can also reveal the version count and approximate last change. [Worked example and field sizes](https://crypto-lab.systemslibrarian.dev/learn/student-corrections/#key-mirror)
 5. **Monitoring** — the exercise reads a supplied log view directly. When the simulated directory shows different views, the exercise supplies Bob with the view served to Alice. Deployed clients that receive different views need a separate way to compare signed evidence. It authenticates the tree size and root from the signed head, then reports how many of Bob’s displayed bindings have verified inclusion. A missing proof leaves that binding’s publication unchecked. Download verified publication evidence to retain the signed head, directory public key, exact binding bytes and ordered proofs for the verified rows. Rechecking the file requires a trusted directory key. Device authorization, freshness and completeness require separate evidence. The separate authorized-rotation example recognizes both a retired key and its replacement from a local record independent of the log. The two-device example recognizes two keys that this independent record marks active at the same time. The history proves publication, and the local record supplies device status. [SEEMless](https://doi.org/10.1145/3319535.3363202) discusses keeping a public-key list for a user with multiple devices. An unfamiliar key calls for investigation against independent authorization records.
+6. **Challenge** — write a Python program that names the first layer that notices a lying directory.
 
 ## When to Use It
 
@@ -74,12 +75,35 @@ Security model: the **directory server is the adversary**. Clients check signatu
 ```bash
 npm install
 npm run dev        # local dev server
-npm test           # 61 unit tests incl. spec KATs and input-boundary controls
+npm test           # 75 unit tests incl. spec KATs and input-boundary controls, and the Python kit's tests
 npm run build      # typecheck + production build
-npm run test:a11y  # axe WCAG 2.1 A/AA gate, dark desktop/380px (needs: npx playwright install chromium)
+npm run test:a11y  # page claims, the Challenge, axe WCAG 2.1 A/AA gate, dark desktop/380px (needs: npx playwright install chromium)
 ```
 
 Requires Node 20.19+; CI uses Node 22.
+
+## Challenge: Which Layer Detects It?
+
+The [Challenge panel](https://systemslibrarian.github.io/crypto-lab-key-mirror/#challenge) lets students write and run Python in the page. It has one exercise, at intermediate level.
+
+| The program receives | It must return |
+| --- | --- |
+| seven answers of a directory about the key of Bob, each with the log that Alice gets, the log that Carol gets, the entries that Alice saw before, and who signed the answer | a list of seven texts, each the first layer that raises an alarm: `"signature"`, `"inclusion"`, `"consistency"`, `"gossip"`, or `"none"` |
+
+A game is won only when all answers agree with the lab. The lab computes no outcome before it has the answers. It then builds every log with its own Merkle trees, signs the heads and the answers with fresh Ed25519 keys, and lets the client of the exhibits check each answer.
+
+| Program | Predicted wins | Why |
+| --- | --- | --- |
+| The worked solution | every game | It checks the layers in their order and stops at the first alarm. |
+| The starter, which answers `"none"` for everything | none | In every game each layer raises the first alarm at least once. |
+| A program that calls a log consistent as long as it did not get shorter | none | In every game an entry is changed or inserted behind Alice's back. |
+| The best guess without the facts | at most 1 in 4200 | Each of the five words is right at least once, in a random order. |
+
+The page counts wins over 10 to 20 fresh games and shows the success rate with a 95% interval. An exception, a wrong return type or a timeout stops the run as an error and is never counted as a win. In the game, as in the exhibits, gossip compares only heads of the same size.
+
+The rules of the game are in `src/challenge/which-layer-detects-it.ts`. Python runs in the browser with Pyodide, which is served from this site and is loaded only after the first run.
+
+**Python kit.** The panel links to `key-mirror-python-kit.zip`, which plays the same game on your own computer. It needs Python 3.10 or newer and nothing else Its source is in [`python/`](python/), with its own [README](python/README.md).
 
 ## Build & Verify
 
@@ -94,6 +118,13 @@ Requires Node 20.19+; CI uses Node 22.
 
 The reusable Number-based inclusion and consistency APIs, and the traced verifier, accept only safe integer sizes and indices (up to `Number.MAX_SAFE_INTEGER`, 2^53−1). Larger RFC uint64 sizes require a different BigInt API; they are rejected here rather than rounded or truncated. Hashes must be 32 bytes and proof containers must be readable arrays, including rejection of sparse or malformed entries.
 - **Accessibility gate**: `@axe-core/playwright` scans the production build in the configured **dark** theme at desktop and 380px, with every exhibit driven to its richest (alarm) state; zero WCAG 2.1 A/AA violations required, enforced in CI before deploy.
+
+The Challenge adds:
+
+- 11 unit tests: scenarios worked out by hand and run with the lab's own code, the win and lose check, fresh scenarios, and every refused answer.
+- 17 tests of the Python kit, which run with `npm test` and need only Python 3.10 or newer.
+- 13 browser tests that run real Python in the page, with an axe check of the finished panel at three widths.
+- `npm run test:challenge-mutations`, which makes 5 deliberate mistakes in the rules, one at a time, and requires a named test to fail for each. The record is `mutation-evidence-challenge.json`.
 
 ## Performance
 

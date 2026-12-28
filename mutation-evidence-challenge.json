@@ -1,0 +1,40 @@
+{
+  "recordedAt": "2026-12-28T01:47:34.650Z",
+  "testFile": "src/challenge",
+  "sourceSha256": "b4dfb94dd696cac504085b96b52c403188b3819529f2a95f0fa5b1cbd7a501be",
+  "baselineArtifactSha256": "9f46b7f1f38daf15db33f2c25d3f7101d072c6c7484cb209ba32bcb75d40f07b",
+  "restoredArtifactSha256": "9f46b7f1f38daf15db33f2c25d3f7101d072c6c7484cb209ba32bcb75d40f07b",
+  "mutations": [
+    {
+      "name": "a game with a wrong prediction is won",
+      "file": "src/challenge/scenario-game.ts",
+      "artifactSha256": "c473766c2d8ca440385ebce5cd6f6d811f40e7331e502bf9f24de0840882e5fd",
+      "failedTest": "is won only when every prediction is right"
+    },
+    {
+      "name": "a wrong prediction counts as right",
+      "file": "src/challenge/which-layer-detects-it.ts",
+      "artifactSha256": "9dbf24badb7a7296d4e48fbe6cbf554a730e1056eb061701637de524a1fb831f",
+      "failedTest": "is won in fresh games by checking the layers in order, and never when only the size of the log is checked"
+    },
+    {
+      "name": "Alice forgets what she saw",
+      "file": "src/challenge/which-layer-detects-it.ts",
+      "artifactSha256": "7af35081f0aa27f29856089f868c2d7de1703adfbd40bc68f03e29c3e88cad44",
+      "failedTest": "reproduces every answer that was worked out by hand, with real trees and signatures"
+    },
+    {
+      "name": "the directory signs for Mallory",
+      "file": "src/challenge/which-layer-detects-it.ts",
+      "artifactSha256": "db973abcc0dc52db0a451131b055f1c61a9d7ecde4270fd7e8c47615d101edb4",
+      "failedTest": "reproduces every answer that was worked out by hand, with real trees and signatures"
+    },
+    {
+      "name": "no gossip",
+      "file": "src/challenge/which-layer-detects-it.ts",
+      "artifactSha256": "79cd51b778262eb6ce74556930f1bbdf2f5d366899966fd250f3798ae0246f20",
+      "failedTest": "reproduces every answer that was worked out by hand, with real trees and signatures"
+    }
+  ],
+  "allKilled": true
+}
